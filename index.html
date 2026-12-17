@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT340 Study Lab</title>
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0d12;--panel:#11141b;--panel2:#161a23;--line:#222836;--ink:#e7e9ef;--mute:#8b93a3;--dim:#4c5466;
+  --ok:#4ade80;--bad:#f87171;--c:#7aa2f7;
+  --P:#7aa2f7;--A:#4ade80;--N:#f5b445;--S:#f87171;--D:#c084fc;
+  --mono:"JetBrains Mono",Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+button:focus-visible,input:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.hidden{display:none!important}
+
+/* top bar */
+header{position:sticky;top:0;z-index:5;background:rgba(11,13,18,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:22px;height:58px}
+.brand{font-weight:800;letter-spacing:-.2px;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.brand .sq{width:22px;height:22px;border-radius:6px;background:linear-gradient(var(--P),var(--P)) 0 0/50% 50% no-repeat,linear-gradient(var(--A),var(--A)) 100% 0/50% 50% no-repeat,linear-gradient(var(--N),var(--N)) 0 100%/50% 50% no-repeat,linear-gradient(var(--S),var(--S)) 100% 100%/50% 50% no-repeat}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+nav::-webkit-scrollbar{display:none}
+nav button{padding:8px 12px;border-radius:8px;color:var(--mute);font-weight:600;font-size:14px;white-space:nowrap}
+nav button:hover{color:var(--ink);background:var(--panel)}
+nav button[aria-current=true]{color:var(--ink);background:var(--panel2)}
+.overall{font-size:13px;color:var(--mute);white-space:nowrap;display:flex;align-items:center;gap:8px}
+.overall .m{width:80px;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.overall .m b{display:block;height:100%;background:var(--ink);transition:width .4s}
+@media(max-width:820px){.overall{display:none}.bar{gap:12px}}
+
+main{max-width:1180px;margin:0 auto;padding:26px 20px 80px}
+
+/* section filter */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.chip{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);font-size:13.5px;font-weight:600;color:var(--mute);min-height:36px}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--k)}
+.chip small{color:var(--dim);font-weight:600}
+.chip:hover{color:var(--ink);border-color:#333b4d}
+.chip[aria-pressed=true]{color:var(--ink);border-color:var(--k);background:color-mix(in srgb,var(--k) 12%,transparent)}
+
+/* drill card */
+.stage{max-width:760px;margin:6vh auto 0}
+.tag{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:.2px;color:var(--c)}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.q{font-size:clamp(26px,3.6vw,36px);font-weight:800;line-height:1.15;letter-spacing:-.5px;margin:10px 0 14px}
+.ans{font-size:21px;line-height:1.4;color:var(--dim);margin:0 0 20px;min-height:30px;transition:filter .2s}
+.ans b{color:var(--ink);font-weight:500}
+.ans.blur{filter:blur(9px);user-select:none}
+.why{font-size:14px;color:var(--mute);margin:-12px 0 18px;line-height:1.45}
+.field{width:100%;font:500 21px Inter,"Segoe UI",system-ui,sans-serif;color:var(--ink);caret-color:var(--c);background:var(--panel);padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;outline:none;transition:border-color .15s,background .2s}
+.field:focus{border-color:#394156}
+.field.ok{border-color:var(--ok)}
+.field.bad{border-color:var(--bad);background:#1b1316}
+.field.hit{border-color:var(--ok);background:#0f2018}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:13px;color:var(--mute);gap:12px;flex-wrap:wrap}
+.dots{display:flex;gap:6px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line);transition:background .2s,transform .2s}
+.dots i.on{background:var(--c)}
+.keys{display:flex;gap:14px;flex-wrap:wrap}
+.keys button{color:var(--mute);font-size:13px;padding:4px 0}
+.keys button:hover{color:var(--ink)}
+kbd{font:600 11px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 5px;color:var(--mute);margin-right:4px}
+.toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);font-weight:700;padding:10px 18px;border-radius:999px;transition:all .25s;pointer-events:none;font-size:14px;z-index:9}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.shake{animation:sh .32s}
+@keyframes sh{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+
+/* terminal */
+.term{background:#07090d;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-family:var(--mono)}
+.term .top{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);background:#0c0f15}
+.term .top i{width:10px;height:10px;border-radius:50%;background:#2a3040}
+.term .top span{margin-left:8px;font-size:12px;color:var(--dim)}
+.term .body{padding:16px 18px 18px;font-size:16px}
+.term .hist{color:var(--dim);font-size:14px;white-space:pre-wrap;margin-bottom:6px;min-height:20px}
+.term .line{display:flex;gap:10px;align-items:center}
+.term .ps{color:var(--A);white-space:nowrap}
+.term .ps em{color:var(--P);font-style:normal}
+.term input{flex:1;background:none;border:0;outline:none;color:var(--ink);font:16px var(--mono);caret-color:var(--A);padding:4px 0}
+.term.bad{border-color:var(--bad)}
+.term.hit{border-color:var(--ok)}
+.cmdans{font-family:var(--mono);font-size:17px;color:var(--dim);margin:0 0 16px;min-height:26px}
+.cmdans b{color:var(--ink);font-weight:500}
+.cmdans.blur{filter:blur(8px);user-select:none}
+
+/* order */
+.grid2{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.side{display:flex;flex-direction:column;gap:4px}
+.side button{text-align:left;padding:10px 12px;border-radius:10px;font-size:14.5px;font-weight:600;color:var(--mute);display:flex;justify-content:space-between;gap:10px;min-height:44px;align-items:center}
+.side button:hover{background:var(--panel);color:var(--ink)}
+.side button[aria-current=true]{background:var(--panel2);color:var(--ink);box-shadow:inset 3px 0 0 var(--k)}
+.side small{color:var(--dim);font-weight:600}
+.side small.ok{color:var(--ok)}
+h2{font-size:26px;letter-spacing:-.4px;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 20px;font-size:15px}
+.placed{list-style:none;margin:0 0 18px;padding:0;counter-reset:n}
+.placed li{counter-increment:n;display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.placed li:before{content:counter(n);font:700 12px var(--mono);color:var(--bg);background:var(--k);border-radius:6px;min-width:24px;height:22px;display:grid;place-items:center;margin-top:1px}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.pool button{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 14px;font-size:14.5px;text-align:left;min-height:44px;line-height:1.35}
+.pool button:hover{border-color:#394156}
+.pool button.no{border-color:var(--bad);background:#1b1316}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.btn{border:1px solid var(--line);border-radius:10px;padding:0 16px;min-height:42px;font-weight:600;font-size:14.5px;background:var(--panel)}
+.btn:hover{border-color:#394156}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stat{color:var(--mute);font-size:14px}
+
+/* subnet */
+.ipbig{font:700 clamp(30px,5vw,44px) var(--mono);letter-spacing:-1px;margin:6px 0 4px}
+.ipbig span{color:var(--N)}
+.form{display:grid;gap:14px;margin-top:18px;max-width:560px}
+.form label{display:grid;gap:6px;font-size:14px;color:var(--mute);font-weight:600}
+.form input{font:16px var(--mono);color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:11px 13px;outline:none}
+.form input.ok{border-color:var(--ok)}.form input.bad{border-color:var(--bad)}
+.seg{display:flex;gap:8px}
+.seg button{border:1.5px solid var(--line);background:var(--panel);border-radius:10px;padding:0 18px;min-height:42px;font-weight:600}
+.seg button[aria-pressed=true]{border-color:var(--ink)}
+.seg button.ok{border-color:var(--ok)}.seg button.bad{border-color:var(--bad)}
+.fix{font:13px var(--mono);color:var(--ok);margin-top:2px}
+.explain{margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14.5px;color:#c9cdd6;max-width:560px}
+.explain code{font-family:var(--mono);color:var(--ink)}
+.ref{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:26px;max-width:560px}
+.ref div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:13px var(--mono);color:var(--mute)}
+.ref b{display:block;color:var(--ink);font-size:14px}
+
+/* quiz */
+.opts{display:grid;gap:10px;margin-top:8px}
+.opts button{text-align:left;border:1.5px solid var(--line);background:var(--panel);border-radius:12px;padding:13px 16px;font-size:16px;display:flex;gap:12px;align-items:flex-start;min-height:50px}
+.opts button:hover{border-color:#394156}
+.opts button span{font:700 13px var(--mono);color:var(--mute);margin-top:2px}
+.opts button.ok{border-color:var(--ok);background:#0f2018}
+.opts button.bad{border-color:var(--bad);background:#1b1316}
+.qbar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:22px}
+.qbar b{display:block;height:100%;background:var(--ink);transition:width .3s}
+.miss{list-style:none;padding:0;margin:16px 0 0}
+.miss li{padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.miss li b{display:block;color:var(--ok);font-weight:600}
+.score{font-size:64px;font-weight:800;letter-spacing:-2px;line-height:1}
+
+/* progress */
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:26px}
+@media(max-width:820px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:28px;letter-spacing:-.5px}
+.kpi span{font-size:13px;color:var(--mute)}
+.secrow{display:grid;grid-template-columns:200px minmax(0,1fr) 120px;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+@media(max-width:620px){.secrow{grid-template-columns:minmax(0,1fr) 90px}.secrow .tr{grid-column:1/-1;order:3}}
+.secrow .tr{height:8px;background:var(--line);border-radius:8px;overflow:hidden}
+.secrow .tr b{display:block;height:100%;background:var(--k);border-radius:8px}
+.secrow .n{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.secrow .nm{display:flex;align-items:center;gap:10px;font-weight:600}
+.secrow .nm i{width:10px;height:10px;border-radius:50%;background:var(--k)}
+.days{display:flex;gap:4px;align-items:flex-end;height:80px;margin-top:10px}
+.days div{flex:1;background:var(--line);border-radius:3px 3px 0 0;min-height:3px;position:relative}
+.days div.on{background:var(--ink)}
+.dl{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-top:6px}
+textarea.code{width:100%;font:12px var(--mono);background:var(--panel);color:var(--mute);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:70px;resize:vertical}
+h3{font-size:16px;margin:30px 0 4px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand"><span class="sq"></span>IT340 Study Lab</div>
+    <nav id="nav">
+      <button data-v="drill">Type drill</button>
+      <button data-v="cmd">Commands</button>
+      <button data-v="order">Put in order</button>
+      <button data-v="subnet">Subnet lab</button>
+      <button data-v="quiz">Practice quiz</button>
+      <button data-v="prog">Progress</button>
+    </nav>
+    <div class="overall"><span id="ovt">0%</span><div class="m"><b id="ovb" style="width:0"></b></div></div>
+  </div>
+</header>
+<main id="main"></main>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ========= CONTENT: only from IT340 Lectures 8-10 slides and Quiz 4/5 answer keys ========= */
+const SEC={
+  P:{n:"Processes & Services",src:"Quiz 4"},
+  A:{n:"Full-Stack Architecture",src:"Lecture 8"},
+  N:{n:"Networking & SSH",src:"Lecture 9"},
+  S:{n:"Security",src:"Lecture 10"},
+  D:{n:"Project Mgmt & DevOps",src:"Lecture 10"}
+};
+const CARDS=[
+["P","Process lifecycle (4 main stages)","Created, ready, running, terminated"],
+["P","Process stage: resources reserved, waiting for the CPU","Ready"],
+["P","Process stage: paused waiting for input or another process","Waiting"],
+["P","Process stage: interrupted gracefully, resources not freed yet","Stopped"],
+["P","Process stage: finished, resources freed","Terminated"],
+["P","Background process","Hidden, does not lock the terminal"],
+["P","Foreground process","Visible, locks the terminal until done"],
+["P","Find a process's PID","ps aux"],
+["P","kill -15","Graceful stop, saves files, frees memory slowly"],
+["P","kill -9","Force stop, memory freed immediately"],
+["P","Risk of overusing kill -9","Corrupted files"],
+["P","systemctl is short for","System control"],
+["P","Purpose of systemctl","Start, stop, and manage services"],
+["P","Service won't start: first step","Read the logs with journalctl"],
+["P","Troubleshooting last resort","Restart the machine"],
+["A","Solutions architecture","Designing networks to meet business objectives"],
+["A","3 types of architecture","Full-stack, containerized, serverless"],
+["A","Full-stack is focused on","IaaS"],
+["A","Containerized is focused on","PaaS"],
+["A","Serverless is focused on","FaaS"],
+["A","Full-stack tiers are separated by","Visibility and subnet"],
+["A","Serverless uses","Microservices, one function per step"],
+["A","Lowest operational effort","Serverless"],
+["A","Serverless cost model","Pay per invocation"],
+["A","3-tier VM cost model","Pay per hour per instance"],
+["A","LAMP stack","Linux, Apache, MySQL, PHP"],
+["A","Front-end allows traffic on ports","443 and 80"],
+["A","DMZ","Public zone that filters requests to the back-end"],
+["A","3 ways to build a DMZ","Proxy, honeypot, load balancer"],
+["A","Honeypot","Decoy server meant to be attacked"],
+["A","Load balancer","Distributes requests across servers"],
+["A","Back-end","Private: business logic, auth, data"],
+["A","Who can reach the back-end","Only the front-end and internal machines"],
+["A","Only component allowed to reach the database","Back-end"],
+["A","Message queue","Producer, queue, consumer"],
+["A","Repeated queue failures go to","Dead-letter queue"],
+["A","API","Protocols that let apps exchange data"],
+["A","API response format","HTML or JSON"],
+["A","Terminal tool to make API requests","cURL"],
+["A","SQL database","Structured rows and columns"],
+["A","SQL is best for","Financial and inventory"],
+["A","NoSQL database","Flexible JSON documents"],
+["A","NoSQL is best for","Profiles, gaming, real-time data"],
+["A","Logging ensures","Accountability and non-repudiation"],
+["A","Why full-stack parts run on separate machines","Isolation, visibility, scalability"],
+["A","Why a centralized logging server","Keeps logs of downed machines"],
+["A","Service on a front-end machine","Apache or Nginx"],
+["A","Password in the login request is","Hashed"],
+["A","Final login flow step","Logs sent to the logging server"],
+["N","Network","Interconnected computers that share data"],
+["N","Peer-to-peer","Equals connect directly, very insecure"],
+["N","Client-server","Client requests, server responds"],
+["N","IPv4 address size","32 bits, 4 octets"],
+["N","Octet","8 bits, values 0 to 255"],
+["N","Subnet mask","Separates network ID and host ID"],
+["N","IPv6 address","8 groups of 4 hex digits"],
+["N","Replace repeated zeros in IPv6","Double colon, only once"],
+["N","IPv6 LAN prefix","FE80::/64"],
+["N","IPv4 loopback","127.0.0.1"],
+["N","IPv6 loopback","::1"],
+["N","Private class A range","10.0.0.0/8"],
+["N","Private class B range","172.16.0.0/12"],
+["N","Private class C range","192.168.0.0/16"],
+["N","Static IP","Entered manually in a YAML file"],
+["N","DHCP","Server leases IPs automatically"],
+["N","Router","Directs traffic between networks by IP"],
+["N","Gateway","Network's entry and exit point"],
+["N","Gateway's usual address","First usable, x.x.x.1"],
+["N","Router picks the route with","Longest matching prefix"],
+["N","No route matches","Send to default gateway"],
+["N","Netplan file location","/etc/netplan/"],
+["N","Netplan format","YAML, indent with 2 spaces"],
+["N","Which netplan file wins","Highest number"],
+["N","Bridged mode","VM gets its own IP from the router"],
+["N","Bridged mode downside","Ruins VM isolation"],
+["N","NAT mode","VM keeps private IP, uses host's IP"],
+["N","Host-only mode","Private LAN only, no internet"],
+["N","Default hypervisor mode","NAT"],
+["N","Most secure adapter for a private back-end","Host-only"],
+["N","SSH port","22"],
+["N","FTP ports","20 and 21"],
+["N","HTTP port","80"],
+["N","HTTPS port","443"],
+["N","DNS port","53"],
+["N","RDP port","3389"],
+["N","MySQL port","3306"],
+["N","PostgreSQL port","5432"],
+["N","MongoDB port","27017"],
+["N","Node.js port","3000"],
+["N","SSH","Encrypted text remote login"],
+["N","Never use for remote access","Telnet"],
+["N","SSH settings file","~/.ssh/config"],
+["N","SSH setting to turn off","PermitRootLogin"],
+["N","SSH key algorithms","RSA, Ed25519"],
+["N","Where public keys are stored","~/.ssh/authorized_keys"],
+["N","Default deny firewall","Whitelist"],
+["N","Default allow firewall","Blacklist"],
+["N","ufw is a front-end for","iptables"],
+["N","VPN","Encrypted tunnel between two points"],
+["N","2 types of VPN","Site-to-site, remote access"],
+["S","InfoSec","Protecting info from unauthorized access"],
+["S","CIA triad","Confidentiality, integrity, availability"],
+["S","Confidentiality is enforced by","Passwords, MFA, encryption"],
+["S","Integrity is enforced by","Hashes, certificates, logs"],
+["S","Availability is enforced by","Backups and redundancy"],
+["S","Perfect solution fallacy","No 100 percent security"],
+["S","Vulnerability","Weakness that can be exploited"],
+["S","Asset","What we protect"],
+["S","Threat","Vulnerability being exploited"],
+["S","Risk formula","Probability times value"],
+["S","4 ways to manage risk","Accept, transfer, mitigate, fix"],
+["S","Most valuable and most vulnerable asset","People"],
+["S","3 types of threats","Intentional, accidental, environmental"],
+["S","3 types of vulnerabilities","Technological, configuration, human"],
+["S","4 types of controls","Preventive, detective, corrective, deterrent"],
+["S","Preventive control examples","Firewalls, MFA"],
+["S","Detective control examples","IDS, log monitoring"],
+["S","Corrective control examples","Backups, patching"],
+["S","Deterrent control examples","Policies, bans"],
+["S","IoC","Indicators of compromise"],
+["S","Antivirus steps","Prevent, detect, quarantine, remove"],
+["S","Antivirus identifies malware by its","Hash"],
+["S","Injection attack","Code in a front-end field runs in back-end"],
+["S","Stop injection attacks","Input sanitization"],
+["S","Social engineering","Human psychology as an attack vector"],
+["S","Phishing","Tricking someone into giving credentials"],
+["S","Spear-phishing","Targets a specific person"],
+["S","Phishing warning signs","Urgency and time pressure"],
+["S","Firewalls defend layers","3 and 4"],
+["S","Automated log monitoring","SIEM"],
+["D","Project management","Applying skills to meet project requirements"],
+["D","SDLC stages","Planning, design, implementation, testing, deployment, maintenance"],
+["D","Predictive methods","Waterfall, V-shaped"],
+["D","Adaptive methods","Agile, Scrum, Kanban"],
+["D","Hybrid methods","Lean, Six Sigma"],
+["D","Waterfall","Linear, scope fixed up front"],
+["D","Agile","Iterative, scope changes as you go"],
+["D","Agile's main risk","Scope creep"],
+["D","Sprint","Time-boxed iteration, 2 to 4 weeks"],
+["D","Kanban","Visual board of task cards"],
+["D","Jira","Tickets for large teams"],
+["D","Trello","Kanban for teams under 10"],
+["D","Confluence","Company docs and wiki"],
+["D","DevOps","Merges development and operations"],
+["D","3 DevOps principles","Shared ownership, automation, rapid feedback"],
+["D","Continuous integration","Constantly build and test shared code"],
+["D","Continuous delivery","Ship code to environments, rollback if needed"],
+["D","Deployment environments in order","Dev, test, pre-prod, production"],
+["D","Why use pre-prod","Mirrors prod to catch bugs first"]
+];
+const CMDS=[
+["P","List every running process","ps aux"],
+["P","Find processes owned by user bob","ps aux | grep bob",["ps aux|grep bob"]],
+["P","Gracefully stop process 1234","kill -15 1234",["kill 1234"]],
+["P","Force kill process 1234","kill -9 1234"],
+["P","Restart the apache2 service","sudo systemctl restart apache2",["systemctl restart apache2"]],
+["P","Start the apache2 service","sudo systemctl start apache2",["systemctl start apache2"]],
+["P","Stop the apache2 service","sudo systemctl stop apache2",["systemctl stop apache2"]],
+["P","Check the status of the apache2 service","systemctl status apache2",["sudo systemctl status apache2"]],
+["P","Read the logs for the apache2 service","journalctl -u apache2",["sudo journalctl -u apache2"]],
+["N","Show network interfaces and IPs","ip addr show",["ip addr","ip a"]],
+["N","Show the route table","ip route",["ip r"]],
+["N","Show interface status","ip link"],
+["N","Bring interface eth0 up","sudo ip link set eth0 up"],
+["N","Bring interface eth0 down","sudo ip link set eth0 down"],
+["N","Test the loopback address","ping 127.0.0.1",["ping localhost"]],
+["N","Send test packets to 8.8.8.8","ping 8.8.8.8"],
+["N","Show the hops to google.com","traceroute google.com"],
+["N","Error-check the netplan","sudo netplan generate"],
+["N","Test the netplan, revert if it fails","sudo netplan try"],
+["N","Apply the netplan permanently","sudo netplan apply"],
+["N","Install the SSH server","sudo apt install openssh-server"],
+["N","SSH into 10.0.0.5 as admin","ssh admin@10.0.0.5"],
+["N","Copy notes.txt to admin@10.0.0.5 in /home/admin","scp notes.txt admin@10.0.0.5:/home/admin",["scp notes.txt admin@10.0.0.5:/home/admin/"]],
+["N","Generate an SSH key pair","ssh-keygen"],
+["N","Copy your public key to admin@10.0.0.5","ssh-copy-id admin@10.0.0.5"],
+["N","Check the firewall status","sudo ufw status"],
+["N","Turn the firewall on","sudo ufw enable"],
+["N","Turn the firewall off","sudo ufw disable"],
+["N","Allow SSH by service name","sudo ufw allow ssh"],
+["N","Allow port 22 over TCP","sudo ufw allow 22/tcp"],
+["N","Delete the allow 22/tcp rule","sudo ufw delete allow 22/tcp"],
+["N","Block port 22 over TCP","sudo ufw deny 22/tcp",["sudo ufw deny ssh"]],
+["N","Allow MySQL only from 10.0.0.20","sudo ufw allow from 10.0.0.20 to any port 3306",["sudo ufw allow from 10.0.0.20 to any port 3306 proto tcp"]]
+];
+const ORDERS=[
+["A","Login flow (full stack)","The 'draw it' question. Follow the request from user to database and back.",[
+"User enters username and password, clicks Submit",
+"Front-end sends auth request with HASHED password toward the back-end",
+"DMZ checks the request really came from the front-end",
+"DMZ passes it through the firewall (only DMZ and API allowed)",
+"Back-end validates the request and sees it is an auth request",
+"Back-end sends the request to the database (only back-end allowed)",
+"Database checks the user and hashed password",
+"Database sends valid/invalid back to the back-end",
+"Back-end validates the response, sends it through the firewall",
+"DMZ checks the response is legitimate, passes it to the front-end",
+"Front-end signs the user in or shows Incorrect User/Pass",
+"Every component sends its local logs to the logging server"]],
+["P","Process lifecycle","The 4 main stages from Quiz 4.",["Created","Ready","Running","Terminated"]],
+["D","SDLC","The 6 stages of the software development lifecycle.",["Planning/Analysis","Design","Implementation","Testing","Deployment","Maintenance"]],
+["D","Deployment pipeline","Where code goes before customers see it.",["Dev (developers)","Test/QA","Pre-Prod","Production (customers)"]],
+["N","How a router forwards a packet","From Lecture 9.",["Extract the network ID from the destination IP","Look it up in the routing table","Forward to the longest matching prefix","No match: send to the default gateway"]],
+["N","Site-to-site VPN request","Client A to Client B through two VPN gateways.",["Client A sends request to VPN Gateway A","Gateway A encrypts and encapsulates it","Gateway A sends it across the internet to Gateway B","Gateway B decrypts and decapsulates it","Client B receives the request"]],
+["N","Netplan workflow","Safely change a permanent network config.",["Back up or create a higher-numbered YAML file in /etc/netplan/","sudo netplan generate (error check)","sudo netplan try (auto-revert if it fails)","sudo netplan apply (make it permanent)"]],
+["S","Antivirus response","What antivirus software does, in order.",["Prevent","Detect","Quarantine","Remove"]],
+["P","Troubleshoot a failed service","Quiz 4's answer, step by step.",["Read the error logs with systemctl / journalctl","Fix what the log says","Restart or reload the service with systemctl","Restart the machine only if all else fails"]]
+];
+
+/* ========= STATE ========= */
+const K="it340lab.v1";
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+let S={v:"drill",sec:"all",goal:5,hide:true,reps:{},cmd:{},ord:{},sub:{r:0,t:0},quiz:{best:0,taken:0},secs:0,days:{},total:0,order:null};
+try{const x=JSON.parse(localStorage.getItem(K)||"null");if(x)S=Object.assign(S,x)}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,"");
+const cnorm=s=>s.trim().toLowerCase().replace(/\s+/g," ").replace(/\s*\|\s*/g," | ");
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cards=CARDS.map(([s,q,a])=>({id:s+"|"+q,s,q,a}));
+const cmds=CMDS.map(([s,t,c,alt])=>({id:s+"|"+t,s,t,c,alt:[c].concat(alt||[])}));
+const CGOAL=3;
+let tt;const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1500)};
+const setC=s=>document.documentElement.style.setProperty("--c",`var(--${s})`);
+
+/* study time: counts seconds while you are actively typing */
+let lastAct=0;const act=()=>{lastAct=Date.now()};
+setInterval(()=>{if(Date.now()-lastAct<20000&&!document.hidden){S.secs+=5;const d=today();S.days[d]=(S.days[d]||0)+5;if(S.secs%30===0)save()}},5000);
+
+function mastery(){const done=cards.filter(c=>(S.reps[c.id]||0)>=S.goal).length+cmds.filter(c=>(S.cmd[c.id]||0)>=CGOAL).length;return Math.round(done/(cards.length+cmds.length)*100)}
+function head(){const m=mastery();$("ovt").textContent=m+"% mastered";$("ovb").style.width=m+"%";document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===S.v))}
+
+function filters(list,getN){const keys=["all",...Object.keys(SEC)];return `<div class="filters">`+keys.map(k=>{const items=k==="all"?list:list.filter(x=>x.s===k);if(!items.length)return"";const done=items.filter(getN).length;return `<button class="chip" data-sec="${k}" aria-pressed="${S.sec===k}" style="--k:${k==="all"?"var(--ink)":"var(--"+k+")"}"><i></i>${k==="all"?"All topics":SEC[k].n}<small>${done}/${items.length}</small></button>`}).join("")+`</div>`}
+function bindFilters(cb){document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{S.sec=b.dataset.sec;save();cb()})}
+
+/* ========= DRILL ========= */
+let dq=[],dc=null;
+function drill(){
+  const list=S.sec==="all"?cards:cards.filter(c=>c.s===S.sec);
+  if(!dq.length||dq.sec!==S.sec){dq=shuffle(list);dq.sec=S.sec}
+  dc=dq.find(c=>(S.reps[c.id]||0)<S.goal);
+  const M=$("main");
+  M.innerHTML=filters(cards,c=>(S.reps[c.id]||0)>=S.goal)+(dc?`
+  <div class="stage">
+    <div class="tag"><i></i><span id="tg"></span></div>
+    <div class="q" id="q"></div>
+    <div class="ans" id="a"></div>
+    <input class="field" id="in" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the answer">
+    <div class="meta"><div class="dots" id="dots"></div>
+      <div class="keys"><button id="pk"><kbd>Tab</kbd>peek</button><button id="sk"><kbd>Esc</kbd>skip</button><button id="hd"></button><button id="gl"></button></div></div>
+    <div class="meta"><span id="cnt"></span><span>Spaces, commas and capitals never count against you</span></div>
+  </div>`:`<div class="stage"><div class="q">All done here.</div><p class="sub">Every card in this topic is mastered. Pick another topic, or reset it to go again.</p><button class="btn" id="rs">Reset this topic</button></div>`);
+  bindFilters(()=>{dq=[];drill()});
+  if(!dc){$("rs").onclick=()=>{list.forEach(c=>delete S.reps[c.id]);save();dq=[];drill()};head();return}
+  setC(dc.s);
+  const inp=$("in");
+  const show=()=>{
+    const n=S.reps[dc.id]||0;
+    $("tg").textContent=SEC[dc.s].n;$("q").textContent=dc.q;
+    $("dots").innerHTML=Array.from({length:S.goal},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("");
+    const left=list.filter(c=>(S.reps[c.id]||0)<S.goal).length;
+    $("cnt").textContent=`${n} of ${S.goal} correct · ${left} cards left in this topic`;
+    $("hd").textContent=S.hide?"answer hides halfway: on":"answer hides halfway: off";
+    $("gl").textContent=`${S.goal} reps per card`;
+    inp.value="";paint();inp.focus();
+  };
+  let peek=false;
+  const paint=()=>{
+    const ans=dc.a,v=norm(inp.value),full=norm(ans);let k=0;while(k<v.length&&v[k]===full[k])k++;
+    let c=0,cut=0;if(k>0)for(let j=0;j<ans.length;j++){if(/[a-z0-9]/i.test(ans[j])&&++c===k){cut=j+1;break}}
+    const a=$("a");a.innerHTML="<b>"+esc(ans.slice(0,cut))+"</b>"+esc(ans.slice(cut));
+    const n=S.reps[dc.id]||0;a.classList.toggle("blur",S.hide&&n>=Math.ceil(S.goal/2)&&!peek&&k<full.length);
+    inp.classList.remove("ok","bad");if(v)inp.classList.add(k===v.length?"ok":"bad");
+  };
+  inp.oninput=()=>{act();
+    if(norm(inp.value)===norm(dc.a)){
+      S.reps[dc.id]=(S.reps[dc.id]||0)+1;S.total++;save();
+      inp.classList.add("hit");setTimeout(()=>inp.classList.remove("hit"),220);
+      if(S.reps[dc.id]>=S.goal){toast("Mastered");head();setTimeout(drill,350)}else show();
+    }else paint()};
+  inp.onkeydown=e=>{
+    if(e.key==="Escape"){e.preventDefault();dq.push(dq.splice(dq.indexOf(dc),1)[0]);drill()}
+    if(e.key==="Tab"){e.preventDefault();peek=true;paint();setTimeout(()=>{peek=false;paint()},1400)}
+    if(e.key==="Enter"&&norm(inp.value)!==norm(dc.a)&&inp.value){inp.classList.remove("shake");void inp.offsetWidth;inp.classList.add("shake")}
+  };
+  $("pk").onclick=()=>{peek=true;paint();setTimeout(()=>{peek=false;paint();inp.focus()},1400)};
+  $("sk").onclick=()=>{dq.push(dq.splice(dq.indexOf(dc),1)[0]);drill()};
+  $("hd").onclick=()=>{S.hide=!S.hide;save();show()};
+  $("gl").onclick=()=>{S.goal=S.goal===3?5:S.goal===5?10:3;save();drill()};
+  show();head();
+}
+
+/* ========= COMMANDS ========= */
+let kq=[],kc=null,hist="";
+function cmd(){
+  const list=S.sec==="all"?cmds:cmds.filter(c=>c.s===S.sec);
+  if(!kq.length||kq.sec!==S.sec){kq=shuffle(list);kq.sec=S.sec}
+  if(!list.length){S.sec="all";return cmd()}
+  kc=kq.find(c=>(S.cmd[c.id]||0)<CGOAL);
+  const M=$("main");
+  M.innerHTML=filters(cmds,c=>(S.cmd[c.id]||0)>=CGOAL)+(kc?`
+  <div class="stage">
+    <div class="tag"><i></i><span id="tg"></span></div>
+    <div class="q" id="q"></div>
+    <div class="cmdans" id="a"></div>
+    <div class="term" id="tm"><div class="top"><i></i><i></i><i></i><span>admin@it340: ~</span></div>
+      <div class="body"><div class="hist" id="hs"></div><div class="line"><span class="ps">admin@it340<em>:~$</em></span><input id="in" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the command"></div></div></div>
+    <div class="meta"><div class="dots" id="dots"></div><div class="keys"><button id="pk"><kbd>Tab</kbd>peek</button><button id="sk"><kbd>Esc</kbd>skip</button></div></div>
+    <div class="meta"><span id="cnt"></span><span>Type the exact command, then Enter</span></div>
+  </div>`:`<div class="stage"><div class="q">All commands mastered.</div><button class="btn" id="rs">Reset commands</button></div>`);
+  bindFilters(()=>{kq=[];cmd()});
+  if(!kc){$("rs").onclick=()=>{list.forEach(c=>delete S.cmd[c.id]);save();kq=[];cmd()};head();return}
+  setC(kc.s);
+  const inp=$("in");let peek=false;
+  const show=()=>{const n=S.cmd[kc.id]||0;$("tg").textContent=SEC[kc.s].n;$("q").textContent=kc.t;
+    $("dots").innerHTML=Array.from({length:CGOAL},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("");
+    $("cnt").textContent=`${n} of ${CGOAL} correct · ${list.filter(c=>(S.cmd[c.id]||0)<CGOAL).length} commands left`;
+    $("hs").textContent=hist;inp.value="";paint();inp.focus()};
+  const paint=()=>{const v=inp.value.toLowerCase(),c=kc.c;let k=0;while(k<v.length&&v[k]===c[k].toLowerCase())k++;
+    const a=$("a");a.innerHTML="<b>"+esc(c.slice(0,k))+"</b>"+esc(c.slice(k));
+    a.classList.toggle("blur",(S.cmd[kc.id]||0)>=1&&!peek);
+    $("tm").classList.toggle("bad",v.length>0&&k<v.length&&!kc.alt.some(x=>x.toLowerCase().startsWith(v)))};
+  inp.oninput=()=>{act();paint()};
+  inp.onkeydown=e=>{
+    if(e.key==="Enter"){e.preventDefault();if(!inp.value.trim())return;
+      if(kc.alt.some(x=>cnorm(x)===cnorm(inp.value))){
+        S.cmd[kc.id]=(S.cmd[kc.id]||0)+1;S.total++;save();hist="$ "+inp.value.trim()+"   ✓";
+        const tm=$("tm");tm.classList.add("hit");setTimeout(()=>tm.classList.remove("hit"),250);
+        if(S.cmd[kc.id]>=CGOAL){toast("Mastered");head();setTimeout(cmd,300)}else show();
+      }else{hist="$ "+inp.value.trim()+"\ncommand not right, try again";$("hs").textContent=hist;const tm=$("tm");tm.classList.remove("shake");void tm.offsetWidth;tm.classList.add("shake")}}
+    if(e.key==="Escape"){e.preventDefault();kq.push(kq.splice(kq.indexOf(kc),1)[0]);hist="";cmd()}
+    if(e.key==="Tab"){e.preventDefault();peek=true;paint();setTimeout(()=>{peek=false;paint()},1600)}
+  };
+  $("pk").onclick=()=>{peek=true;paint();setTimeout(()=>{peek=false;paint();inp.focus()},1600)};
+  $("sk").onclick=()=>{kq.push(kq.splice(kq.indexOf(kc),1)[0]);hist="";cmd()};
+  show();head();
+}
+
+/* ========= PUT IN ORDER ========= */
+let oi=0,placed=[],pool=[],errs=0;
+function order(){
+  const M=$("main");
+  M.innerHTML=`<div class="grid2"><div class="side" id="ol"></div><div id="op"></div></div>`;
+  $("ol").innerHTML=ORDERS.map((o,i)=>{const b=S.ord[o[1]];return `<button data-i="${i}" aria-current="${i===oi}" style="--k:var(--${o[0]})">${esc(o[1])}<small class="${b===0?"ok":""}">${b===undefined?o[3].length+" steps":b===0?"perfect":b+" miss"+(b===1?"":"es")}</small></button>`}).join("");
+  $("ol").querySelectorAll("button").forEach(b=>b.onclick=()=>{oi=+b.dataset.i;start();order()});
+  if(!pool.length&&!placed.length)start();
+  draw();head();
+}
+function start(){const o=ORDERS[oi];placed=[];errs=0;pool=shuffle(o[3].map((t,i)=>({t,i})))}
+function draw(){
+  const o=ORDERS[oi];setC(o[0]);const done=placed.length===o[3].length;
+  $("op").innerHTML=`<div class="tag"><i></i>${SEC[o[0]].n}</div><h2>${esc(o[1])}</h2><p class="sub">${esc(o[2])} Click the steps in the right order.</p>
+  <ol class="placed" style="--k:var(--${o[0]})">${placed.map(p=>`<li>${esc(p.t)}</li>`).join("")}</ol>
+  ${done?`<p class="stat">${errs===0?"Perfect, no mistakes.":errs+" wrong click"+(errs===1?"":"s")+". Run it again until it's perfect."}</p>`:`<div class="pool">${pool.map((p,j)=>`<button data-j="${j}">${esc(p.t)}</button>`).join("")}</div>`}
+  <div class="row"><button class="btn${done?" pri":""}" id="again">${done?"Do it again":"Restart"}</button><span class="stat">${placed.length}/${o[3].length} placed · ${errs} mistakes</span></div>`;
+  $("op").querySelectorAll(".pool button").forEach(b=>b.onclick=()=>{act();const p=pool[+b.dataset.j];
+    if(p.i===placed.length){placed.push(p);pool.splice(+b.dataset.j,1);
+      if(placed.length===o[3].length){const prev=S.ord[o[1]];if(prev===undefined||errs<prev)S.ord[o[1]]=errs;S.total++;save();order();return}
+      draw()}else{errs++;b.classList.add("no","shake");setTimeout(()=>b.classList.remove("no","shake"),400);$("op").querySelector(".stat:last-child").textContent=`${placed.length}/${o[3].length} placed · ${errs} mistakes`}});
+  $("again").onclick=()=>{start();draw()};
+}
+
+/* ========= SUBNET LAB ========= */
+let sn=null;
+function newIP(){
+  const r=n=>Math.floor(Math.random()*n);
+  const kind=r(4);let o;
+  if(kind===0)o=[10,r(256),r(256),1+r(254)];
+  else if(kind===1)o=[172,16+r(16),r(256),1+r(254)];
+  else if(kind===2)o=[192,168,r(256),1+r(254)];
+  else{let a;do{a=1+r(223)}while(a===10||a===127||a===172||a===192);o=[a,r(256),r(256),1+r(254)]}
+  const p=[8,16,24][r(3)];
+  const pr=o[0]===10||(o[0]===172&&o[1]>=16&&o[1]<=31)||(o[0]===192&&o[1]===168);
+  const keep=p/8,net=o.map((x,i)=>i<keep?x:0),bc=o.map((x,i)=>i<keep?x:255);
+  const first=net.slice();first[3]=1;const last=bc.slice();last[3]=254;
+  sn={o,p,pr,net:net.join("."),bc:bc.join("."),first:first.join("."),last:last.join("."),pick:null};
+}
+function subnet(){
+  if(!sn)newIP();
+  setC("N");
+  $("main").innerHTML=`<div class="stage" style="margin-top:2vh">
+  <div class="tag"><i></i>Networking · like Quiz 4's extra credit</div>
+  <div class="ipbig">${sn.o.join(".")}<span>/${sn.p}</span></div>
+  <p class="sub">Work it out, then check. ${S.sub.t?`Score so far: ${S.sub.r}/${S.sub.t}`:""}</p>
+  <div class="form">
+    <label>Public or private?<div class="seg"><button data-p="1" aria-pressed="${sn.pick===true}">Private</button><button data-p="0" aria-pressed="${sn.pick===false}">Public</button></div></label>
+    <label>Network ID (address)<input id="f1" placeholder="e.g. 192.168.0.0" autocomplete="off"></label>
+    <label>First usable host<input id="f2" placeholder="e.g. 192.168.0.1" autocomplete="off"></label>
+    <label>Last usable host<input id="f3" placeholder="e.g. 192.168.255.254" autocomplete="off"></label>
+    <label>Broadcast address<input id="f4" placeholder="e.g. 192.168.255.255" autocomplete="off"></label>
+  </div>
+  <div class="row"><button class="btn pri" id="chk">Check</button><button class="btn" id="nx">New IP</button></div>
+  <div id="ex"></div>
+  <div class="ref"><div><b>/8</b>255.0.0.0<br>keep 1 octet</div><div><b>/16</b>255.255.0.0<br>keep 2 octets</div><div><b>/24</b>255.255.255.0<br>keep 3 octets</div></div>
+  <div class="ref"><div><b>Class A</b>10.0.0.0/8</div><div><b>Class B</b>172.16.0.0/12</div><div><b>Class C</b>192.168.0.0/16</div></div>
+  </div>`;
+  document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{sn.pick=b.dataset.p==="1";document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  $("nx").onclick=()=>{newIP();subnet()};
+  $("chk").onclick=()=>{act();
+    const want=[sn.net,sn.first,sn.last,sn.bc];let right=0;
+    ["f1","f2","f3","f4"].forEach((f,i)=>{const el=$(f),ok=el.value.trim()===want[i];el.classList.remove("ok","bad");el.classList.add(ok?"ok":"bad");if(ok)right++;
+      const nx=el.nextElementSibling;if(nx&&nx.classList.contains("fix"))nx.remove();if(!ok)el.insertAdjacentHTML("afterend",`<div class="fix">${want[i]}</div>`)});
+    const segs=document.querySelectorAll(".seg button");segs.forEach(b=>b.classList.remove("ok","bad"));
+    const pv=sn.pick===sn.pr;if(sn.pick!==null)segs[sn.pick?0:1].classList.add(pv?"ok":"bad");if(pv)right++;
+    S.sub.t++;if(right===5){S.sub.r++;toast("All 5 correct")}save();
+    const keep=sn.p/8;
+    $("ex").innerHTML=`<div class="explain">/${sn.p} means the first <b>${keep}</b> octet${keep>1?"s are":" is"} the network ID and the rest is the host ID. Zero the host part for the network ID (<code>${sn.net}</code>), fill it with 255 for broadcast (<code>${sn.bc}</code>). Usable hosts sit in between: <code>${sn.first}</code> to <code>${sn.last}</code>. It is <b>${sn.pr?"private":"public"}</b>: ${sn.pr?"it falls in a private range below.":"it is not in 10.x, 172.16-31.x or 192.168.x."}</div>`};
+  head();
+}
+
+/* ========= PRACTICE QUIZ ========= */
+let qz=null;
+function buildQuiz(){
+  const pool=S.sec==="all"?cards:cards.filter(c=>c.s===S.sec);
+  const cpool=S.sec==="all"?cmds:cmds.filter(c=>c.s===S.sec);
+  const qs=[];
+  shuffle(pool).slice(0,cpool.length?16:20).forEach(c=>{
+    const same=shuffle(cards.filter(x=>x.s===c.s&&x.a!==c.a)).slice(0,3).map(x=>x.a);
+    qs.push({s:c.s,q:c.q,a:c.a,o:shuffle([c.a,...same])})});
+  shuffle(cpool).slice(0,4).forEach(c=>{
+    const same=shuffle(cmds.filter(x=>x.c!==c.c&&x.s===c.s)).slice(0,3).map(x=>x.c);
+    qs.push({s:c.s,q:"Which command: "+c.t.toLowerCase()+"?",a:c.c,o:shuffle([c.c,...same]),mono:true})});
+  qz={qs:shuffle(qs),i:0,right:0,miss:[],ans:false};
+}
+function quiz(){
+  if(!qz)buildQuiz();
+  const M=$("main");
+  if(qz.i>=qz.qs.length){
+    const pct=Math.round(qz.right/qz.qs.length*100);
+    S.quiz.taken++;if(pct>S.quiz.best)S.quiz.best=pct;save();
+    M.innerHTML=filters(cards,c=>(S.reps[c.id]||0)>=S.goal)+`<div class="stage" style="margin-top:2vh"><div class="score">${qz.right}/${qz.qs.length}</div><p class="sub" style="margin-top:8px">${pct}% · best so far ${S.quiz.best}%</p>
+    ${qz.miss.length?`<h3>Review what you missed</h3><ul class="miss">${qz.miss.map(m=>`<li>${esc(m.q)}<b>${esc(m.a)}</b></li>`).join("")}</ul>`:"<p>No misses. Nice.</p>"}
+    <div class="row"><button class="btn pri" id="nq">New quiz</button></div></div>`;
+    bindFilters(()=>{qz=null;quiz()});$("nq").onclick=()=>{qz=null;quiz()};qz.i=-99;head();return}
+  if(qz.i<0){qz=null;return quiz()}
+  const q=qz.qs[qz.i];setC(q.s);
+  M.innerHTML=filters(cards,c=>(S.reps[c.id]||0)>=S.goal)+`<div class="stage" style="margin-top:2vh">
+  <div class="qbar"><b style="width:${qz.i/qz.qs.length*100}%"></b></div>
+  <div class="tag"><i></i>${SEC[q.s].n} · question ${qz.i+1} of ${qz.qs.length}</div>
+  <div class="q">${esc(q.q)}</div>
+  <div class="opts">${q.o.map((o,j)=>`<button data-j="${j}"${q.mono?' style="font-family:var(--mono);font-size:15px"':""}><span>${"ABCD"[j]}</span>${esc(o)}</button>`).join("")}</div>
+  <div class="meta"><span>Press 1-4 or click</span><span>${qz.right} correct so far</span></div></div>`;
+  bindFilters(()=>{qz=null;quiz()});
+  const pick=j=>{if(qz.ans)return;qz.ans=true;act();const bs=M.querySelectorAll(".opts button");const ok=q.o[j]===q.a;
+    bs[j].classList.add(ok?"ok":"bad");bs[q.o.indexOf(q.a)].classList.add("ok");
+    if(ok)qz.right++;else qz.miss.push(q);
+    setTimeout(()=>{qz.i++;qz.ans=false;quiz()},ok?550:1500)};
+  M.querySelectorAll(".opts button").forEach(b=>b.onclick=()=>pick(+b.dataset.j));
+  document.onkeydown=e=>{if(S.v==="quiz"&&/^[1-4]$/.test(e.key))pick(+e.key-1)};
+  head();
+}
+
+/* ========= PROGRESS ========= */
+function prog(){
+  const mins=Math.round(S.secs/60);
+  const days=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");return{k,v:S.days[k]||0,l:d.toLocaleDateString(undefined,{month:"short",day:"numeric"})}});
+  const mx=Math.max(60,...days.map(d=>d.v));
+  const perf=ORDERS.filter(o=>S.ord[o[1]]===0).length;
+  $("main").innerHTML=`<h2>Your progress</h2><p class="sub">Everything here is saved in this browser.</p>
+  <div class="cards">
+    <div class="kpi"><b>${mastery()}%</b><span>of all cards and commands mastered</span></div>
+    <div class="kpi"><b>${S.total}</b><span>correct reps typed</span></div>
+    <div class="kpi"><b>${mins<60?mins+" min":(mins/60).toFixed(1)+" hr"}</b><span>active study time</span></div>
+    <div class="kpi"><b>${S.quiz.best}%</b><span>best practice quiz (${S.quiz.taken} taken)</span></div>
+  </div>
+  <h3>By topic</h3>
+  ${Object.keys(SEC).map(k=>{const c=cards.filter(x=>x.s===k),m=cmds.filter(x=>x.s===k);const tot=c.length+m.length;const d=c.filter(x=>(S.reps[x.id]||0)>=S.goal).length+m.filter(x=>(S.cmd[x.id]||0)>=CGOAL).length;
+    return `<div class="secrow" style="--k:var(--${k})"><div class="nm"><i></i>${SEC[k].n}</div><div class="tr"><b style="width:${d/tot*100}%"></b></div><div class="n">${d} / ${tot}</div></div>`}).join("")}
+  <h3>Last 14 days</h3>
+  <div class="days">${days.map(d=>`<div class="${d.v?"on":""}" style="height:${Math.max(3,d.v/mx*80)}px" title="${d.l}: ${Math.round(d.v/60)} min"></div>`).join("")}</div>
+  <div class="dl"><span>${days[0].l}</span><span>Today</span></div>
+  <h3>Other practice</h3>
+  <p class="stat">Ordering exercises done perfectly: ${perf} of ${ORDERS.length} · Subnet lab: ${S.sub.r} of ${S.sub.t} fully correct</p>
+  <h3>Move progress to another computer</h3>
+  <p class="stat">Copy this code, open the site on the other computer, paste it below and click Load.</p>
+  <textarea class="code" id="ex" readonly></textarea>
+  <textarea class="code" id="im" placeholder="Paste a progress code here" style="margin-top:8px"></textarea>
+  <div class="row"><button class="btn" id="cp">Copy my code</button><button class="btn" id="ld">Load code</button><button class="btn" id="rst" style="margin-left:auto">Reset everything</button></div>`;
+  const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));$("ex").value=code;
+  $("cp").onclick=async()=>{try{await navigator.clipboard.writeText(code);toast("Copied")}catch(e){$("ex").select();toast("Press Ctrl+C")}};
+  $("ld").onclick=()=>{try{const x=JSON.parse(decodeURIComponent(escape(atob($("im").value.trim()))));if(!x||typeof x.reps!=="object")throw 0;S=Object.assign(S,x);save();toast("Progress loaded");prog()}catch(e){toast("That code didn't work")}};
+  $("rst").onclick=()=>{if(confirm("Reset all progress on this computer?")){const v=S.v;localStorage.removeItem(K);location.reload()}};
+  head();
+}
+
+/* ========= ROUTER ========= */
+const VIEWS={drill,cmd,order,subnet,quiz,prog};
+function go(v){S.v=v;save();document.onkeydown=null;if(v!=="quiz")qz=null;VIEWS[v]();window.scrollTo(0,0)}
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
+go(VIEWS[S.v]?S.v:"drill");
+}
+</script>
+</body>
+</html>
