@@ -29,6 +29,7 @@ nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
 nav::-webkit-scrollbar{display:none}
 nav button{padding:8px 12px;border-radius:8px;color:var(--mute);font-weight:600;font-size:14px;white-space:nowrap}
 nav button:hover{color:var(--ink);background:var(--panel)}
+nav .navlink{padding:8px 12px;border-radius:8px;color:var(--mute);font-weight:600;font-size:14px;white-space:nowrap;text-decoration:none}nav .navlink:hover{color:var(--ink);background:var(--panel)}
 nav button[aria-current=true]{color:var(--ink);background:var(--panel2)}
 .overall{font-size:13px;color:var(--mute);white-space:nowrap;display:flex;align-items:center;gap:8px}
 .overall .m{width:80px;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
@@ -178,6 +179,7 @@ h3{font-size:16px;margin:30px 0 4px}
       <button data-v="subnet">Subnet lab</button>
       <button data-v="quiz">Practice quiz</button>
       <button data-v="prog">Progress</button>
+      <a class="navlink" href="slides/">Slides ↗</a>
     </nav>
     <div class="overall"><span id="ovt">0%</span><div class="m"><b id="ovb" style="width:0"></b></div></div>
   </div>

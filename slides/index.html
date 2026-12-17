@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT340 Final Crash Course</title>
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0d12;--panel:#11141b;--line:#232a38;--ink:#e9ebf1;--mute:#929aab;--dim:#566074;--ok:#4ade80;--bad:#f87171;
+--P:#7aa2f7;--A:#4ade80;--N:#f5b445;--S:#f87171;--D:#c084fc;--G:#e9ebf1;--mono:"JetBrains Mono",Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#05060a;color:var(--ink);font-family:Inter,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+#vp{position:fixed;inset:0;overflow:hidden}
+#deck{width:1280px;height:720px;position:absolute;left:50%;top:50%;transform-origin:center center}
+section{position:absolute;inset:0;background:var(--bg);padding:58px 72px 64px;display:none;flex-direction:column;border-radius:4px;overflow:hidden}
+section.on{display:flex}
+section:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--k,var(--G))}
+.sec{font-size:15px;font-weight:700;letter-spacing:.3px;color:var(--k);display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sec:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--k)}
+h1{font-size:46px;line-height:1.08;letter-spacing:-1px;margin:0 0 26px;font-weight:800}
+h1.big{font-size:72px;letter-spacing:-2px}
+p,li{font-size:25px;line-height:1.42;margin:0}
+ul{margin:0;padding:0;list-style:none;display:grid;gap:13px}
+ul li{padding-left:26px;position:relative}
+ul li:before{content:"";position:absolute;left:2px;top:14px;width:9px;height:9px;border-radius:2px;background:var(--k,var(--ink))}
+ul.sm li{font-size:22px}
+b{color:#fff}
+em{font-style:normal;color:var(--k)}
+code,.mono{font-family:var(--mono);font-size:.9em;background:#171b25;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:#fff}
+.mono{display:block;padding:12px 16px;margin:6px 0;font-size:21px;white-space:pre}
+table{border-collapse:collapse;width:100%;font-size:21px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--k);font-size:16px;font-weight:700;letter-spacing:.3px;border-bottom:2px solid var(--k)}
+td:first-child{font-weight:700;color:#fff}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:40px;flex:1}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+.box h3{margin:0 0 10px;font-size:22px;color:var(--k)}
+.box p,.box li{font-size:21px}
+.flow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 18px}
+.flow span{background:var(--panel);border:2px solid var(--k);border-radius:12px;padding:14px 20px;font-size:23px;font-weight:700}
+.flow i{font-style:normal;color:var(--dim);font-size:26px}
+.note{margin-top:auto;font-size:18px;color:var(--mute);border-top:1px solid var(--line);padding-top:14px}
+.note b{color:var(--k)}
+.tip{margin-top:auto;background:color-mix(in srgb,var(--k) 12%,transparent);border:1px solid color-mix(in srgb,var(--k) 45%,transparent);border-radius:12px;padding:14px 18px;font-size:20px}
+.tip b{color:var(--k)}
+.steps{counter-reset:s;display:grid;gap:9px}
+.steps div{counter-increment:s;display:flex;gap:14px;font-size:20.5px;line-height:1.35;align-items:flex-start}
+.steps div:before{content:counter(s);flex:none;width:30px;height:30px;border-radius:8px;background:var(--k);color:var(--bg);font:700 15px var(--mono);display:grid;place-items:center}
+.steps.from7{counter-reset:s 6}
+.big{font-size:30px}
+.mute{color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:10px}
+.kpis div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.kpis b{display:block;font:700 30px var(--mono);color:var(--k)}
+.kpis span{font-size:17px;color:var(--mute)}
+/* stack diagram */
+.stack{display:grid;grid-template-columns:1fr 1fr;gap:18px;flex:1}
+.zone{border:2px dashed var(--z);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;position:relative}
+.zone>small{font-size:15px;font-weight:800;letter-spacing:1px;color:var(--z)}
+.node{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:12px 16px;font-size:20px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.node span{font-size:15px;color:var(--mute);font-weight:500}
+.fw{font:700 14px var(--mono);color:var(--S);text-align:center;letter-spacing:1px}
+/* chrome */
+#bar{position:fixed;left:0;top:0;height:3px;background:var(--ink);transition:width .25s;z-index:5}
+#hud{position:fixed;right:18px;bottom:14px;font:13px var(--mono);color:var(--dim);z-index:5;display:flex;gap:14px;align-items:center}
+#hud button{background:none;border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:4px 10px;font:inherit;cursor:pointer}
+#hud button:hover{color:var(--ink)}
+@media print{#bar,#hud{display:none}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="vp"><div id="deck">
+
+<!-- 1 -->
+<section style="--k:var(--G)">
+  <div class="sec" style="--k:var(--mute)">IT 340 · Intro to Sys Admin</div>
+  <h1 class="big">Final exam<br>crash course</h1>
+  <p class="mute" style="font-size:28px;max-width:900px">Lectures 7–10: processes &amp; services, full-stack architecture, networking &amp; SSH, security, project management &amp; DevOps. Everything here comes from the lecture slides and the Quiz 4 and Quiz 5 answer keys.</p>
+  <div class="kpis" style="margin-top:auto">
+    <div style="--k:var(--P)"><b>P</b><span>Processes &amp; services</span></div>
+    <div style="--k:var(--A)"><b>A</b><span>Full-stack architecture</span></div>
+    <div style="--k:var(--N)"><b>N</b><span>Networking &amp; SSH</span></div>
+    <div style="--k:var(--S)"><b>S/D</b><span>Security · DevOps</span></div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section style="--k:var(--G)">
+  <div class="sec">Game plan</div>
+  <h1>You need 35 / 130. Here's where the easy points are.</h1>
+  <div class="cols">
+    <ul class="sm">
+      <li><b>Ports:</b> SSH 22, HTTP 80, HTTPS 443, MySQL 3306…</li>
+      <li><b>Private IP ranges</b> and public vs private</li>
+      <li><b>VM networking:</b> bridged, NAT, host-only</li>
+      <li><b>ufw, netplan, ssh, scp</b> commands</li>
+      <li><b>kill -9 vs kill -15</b>, systemctl, journalctl</li>
+    </ul>
+    <ul class="sm">
+      <li><b>CIA triad</b> + one way to enforce each</li>
+      <li><b>4 ways to manage risk</b>, 4 types of controls</li>
+      <li><b>The login flow</b> and full-stack diagram</li>
+      <li><b>Waterfall vs Agile</b>, why Pre-Prod</li>
+      <li><b>Social engineering</b> and how to stop it</li>
+    </ul>
+  </div>
+  <div class="tip">Quiz 4 and Quiz 5 questions are the professor's own wording. <b>Slides marked "Quiz" are the most likely exam material.</b></div>
+</section>
+
+<!-- ============ PROCESSES ============ -->
+<section style="--k:var(--P)">
+  <div class="sec">Processes · Quiz 4</div>
+  <h1>Process lifecycle</h1>
+  <div class="flow"><span>Created</span><i>→</i><span>Ready</span><i>→</i><span>Running</span><i>→</i><span>Terminated</span></div>
+  <table><tr><th>Stage</th><th>What happens</th></tr>
+  <tr><td>Created</td><td>Starts reserving resources: CPU, memory, disk</td></tr>
+  <tr><td>Ready</td><td>Resources reserved, waiting to be accepted by the CPU</td></tr>
+  <tr><td>Running</td><td>CPU performs the instructions</td></tr>
+  <tr><td>Waiting / Idle</td><td>Paused, waiting for input or another process</td></tr>
+  <tr><td>Stopped</td><td>Interrupted gracefully and paused. Resources <b>not</b> freed yet</td></tr>
+  <tr><td>Terminated</td><td>Finished executing, resources freed</td></tr></table>
+</section>
+
+<section style="--k:var(--P)">
+  <div class="sec">Processes · Quiz 4</div>
+  <h1>Foreground vs background</h1>
+  <div class="cols">
+    <div class="box"><h3>Foreground</h3><p><b>Visible</b> to the user. Typically <b>locks the terminal</b> and any further input until it finishes running.</p></div>
+    <div class="box"><h3>Background</h3><p><b>Hidden.</b> Typically does <b>not</b> lock the terminal while it runs.</p></div>
+  </div>
+  <div class="tip">Quick test: <b>can you still type commands?</b> Yes → background. No → foreground.</div>
+</section>
+
+<section style="--k:var(--P)">
+  <div class="sec">Processes · Quiz 4</div>
+  <h1>Managing processes with ps aux</h1>
+  <p><code>ps aux</code> lists processes. Pipe its output into other commands, or use the <b>PID</b> it shows.</p>
+  <div class="mono">ps aux | grep bob        <span class="mute"># only processes for user bob</span></div>
+  <div class="mono">kill 1234                <span class="mute"># stop the process with PID 1234</span></div>
+  <ul style="margin-top:16px">
+    <li><b>Pipe</b> <code>|</code> sends one command's output into the next command</li>
+    <li><b>grep</b> filters the output to lines that match</li>
+    <li>Find the <b>PID</b> with <code>ps aux</code>, then <code>kill PID</code></li>
+  </ul>
+</section>
+
+<section style="--k:var(--P)">
+  <div class="sec">Processes · Quiz 4</div>
+  <h1>kill -15 vs kill -9</h1>
+  <table><tr><th>Command</th><th>How it stops</th><th>Memory</th></tr>
+  <tr><td><code>kill -15</code></td><td><b>Graceful.</b> Runs its normal shutdown, saves files</td><td>Freed slowly</td></tr>
+  <tr><td><code>kill -9</code></td><td><b>Forceful.</b> Stops immediately, no time to save or clean up</td><td>Freed immediately</td></tr></table>
+  <div class="tip">Overusing <b>kill -9</b> can cause <b>file corruption</b>.</div>
+  <div class="note">Heads up: in Linux, 15 is named <b>SIGTERM</b> and 9 is <b>SIGKILL</b>. The Quiz 4 key labels them differently, but the behavior above is what matters.</div>
+</section>
+
+<section style="--k:var(--P)">
+  <div class="sec">Services · Quiz 4</div>
+  <h1>systemctl and journalctl</h1>
+  <p><b>systemctl</b> = <em>system control</em> (systemd control). Used to <b>manage, start and stop services</b> (background processes).</p>
+  <div class="mono">sudo systemctl start apache2
+sudo systemctl stop apache2
+sudo systemctl restart apache2
+systemctl status apache2</div>
+  <p style="margin-top:12px"><b>journalctl</b> reads the logs. Every service keeps logs of its activity.</p>
+  <div class="mono">journalctl -u apache2     <span class="mute"># logs for one service</span></div>
+</section>
+
+<section style="--k:var(--P)">
+  <div class="sec">Services · Quiz 4 · troubleshooting</div>
+  <h1>A service fails to start. What do you do?</h1>
+  <div class="steps big">
+    <div>Look at the error logs with <code>systemctl</code> and/or <code>journalctl</code></div>
+    <div>Read what the error says and fix it</div>
+    <div>Reload or restart the service with <code>systemctl</code> to retest</div>
+    <div>Restart the machine <b>only</b> if all else fails, or the logs don't explain it</div>
+  </div>
+  <div class="tip">On the exam, always start with <b>"check the logs."</b></div>
+</section>
+
+<!-- ============ ARCHITECTURE ============ -->
+<section style="--k:var(--A)">
+  <div class="sec">Full-stack architecture · Lecture 8</div>
+  <h1>Solutions architecture</h1>
+  <p style="margin-bottom:22px">The practice of <b>designing computer networks to achieve business objectives.</b> Sys admins manage whole networks, not one machine. Multiple VMs do a task better than one.</p>
+  <div class="cols">
+    <ul class="sm"><li>Cost / budget / time</li><li>Expected traffic / elasticity</li><li>Type of service offered</li><li>Security / redundancy</li><li>Scalability</li></ul>
+    <ul class="sm"><li>Size of organization</li><li>Size of IT/DevOps staff</li><li>Experience level</li><li>Knowledge base</li></ul>
+  </div>
+</section>
+
+<section style="--k:var(--A)">
+  <div class="sec">Full-stack architecture · Lecture 8</div>
+  <h1>The 3 types of architecture</h1>
+  <table><tr><th>Type</th><th>Focus</th><th>How it works</th></tr>
+  <tr><td>Full-stack / tiered</td><td><b>IaaS</b></td><td>3+ tiers of servers on a LAN, each with a role. Tiers separated by <b>visibility and subnet</b>. Public and private subnets usually joined by a proxy. Every instance isolated by firewalls</td></tr>
+  <tr><td>Containerized</td><td><b>PaaS</b></td><td>One machine with 3+ containers on a public subnet. Back-end logic hidden behind an API. Private data in an external DB/volume</td></tr>
+  <tr><td>Serverless</td><td><b>FaaS</b></td><td><b>Microservices</b>: one code function per step (login, DB read/write, API request). Runs on request, server is implicit</td></tr></table>
+</section>
+
+<section style="--k:var(--A)">
+  <div class="sec">Full-stack architecture · Lecture 8</div>
+  <h1>Trade-offs</h1>
+  <table><tr><th></th><th>3-tier VMs</th><th>Containers</th><th>Serverless</th></tr>
+  <tr><td>Ops effort</td><td>High (patching, instances)</td><td>Varies (images, orchestration)</td><td><b>Low</b> (no servers)</td></tr>
+  <tr><td>Scaling</td><td>Reactive (CPU/RAM)</td><td>Auto-scale replicas</td><td><b>Instant</b>, per request</td></tr>
+  <tr><td>Cost</td><td>Per hour per instance</td><td>Per node / CPU / RAM</td><td>Per invocation + duration</td></tr>
+  <tr><td>Cold starts</td><td><b>None</b>, always running</td><td>Startup latency</td><td>Possible cold-start latency</td></tr></table>
+  <div class="tip">Least work to run → <b>serverless</b>. Never a cold start → <b>3-tier VMs</b>.</div>
+</section>
+
+<section style="--k:var(--A)">
+  <div class="sec">Full-stack architecture · Lecture 8</div>
+  <h1>LAMP stack</h1>
+  <p style="margin-bottom:22px">The stack most beginners learn first, because it's simple and everywhere.</p>
+  <div class="kpis">
+    <div style="--k:var(--A)"><b>L</b><span>Linux: VM infrastructure and networking</span></div>
+    <div style="--k:var(--A)"><b>A</b><span>Apache: front-end web server</span></div>
+    <div style="--k:var(--A)"><b>M</b><span>MySQL: database and logging</span></div>
+    <div style="--k:var(--A)"><b>P</b><span>PHP: back-end programming</span></div>
+  </div>
+</section>
+
+<section style="--k:var(--A)">
+  <div class="sec">Full-stack architecture · Lecture 8</div>
+  <h1>The components</h1>
+  <table><tr><th>Component</th><th>Role</th></tr>
+  <tr><td>Front-end (FE)</td><td>Public web server with the UI. Ports <b>443/80</b>. Sends requests to the back-end</td></tr>
+  <tr><td>DMZ</td><td>Public zone that <b>filters requests</b> before they reach the back-end</td></tr>
+  <tr><td>Back-end (BE)</td><td>Private. Business logic, authentication, data, processing</td></tr>
+  <tr><td>Comms layer</td><td>Networking and queuing between components</td></tr>
+  <tr><td>API</td><td>Lets apps exchange data. Usually paired with the back-end</td></tr>
+  <tr><td>Database (DB)</td><td>Users, passwords, API info, products</td></tr>
+  <tr><td>Logging</td><td>Tracks every action. Accountability and non-repudiation</td></tr></table>
+</section>
+
+<section style="--k:var(--A)">
+  <div class="sec">Full-stack architecture · Lecture 8</div>
+  <h1>Front-end and DMZ</h1>
+  <div class="cols">
+    <div class="box"><h3>Front-end</h3><ul class="sm"><li>Public web server: dynamic and static HTML/CSS/JS</li><li>Contains the user interface</li><li>Sends requests to the back-end to fill in the page</li><li>Allows traffic on port <b>443</b> (or 80)</li><li>Runs a web server like <b>Apache2 or Nginx</b> (Quiz 4)</li></ul></div>
+    <div class="box"><h3>DMZ (demilitarized zone)</h3><ul class="sm"><li>Exposed to the internet, gives access to the back-end</li><li>Filters and analyzes requests first</li><li>Not cleared → <b>reject, log and flag it</b></li></ul></div>
+  </div>
+</section>
+
+<section style="--k:var(--A)">
+  <div class="sec">Full-stack architecture · Lecture 8</div>
+  <h1>3 ways to build a DMZ</h1>
+  <table><tr><th>Tool</th><th>What it does</th><th>Layers</th></tr>
+  <tr><td>Proxy server</td><td>Intercepts inbound and outbound traffic and filters it</td><td>2, 3, 4, 7</td></tr>
+  <tr><td>Honeypot</td><td><b>Decoy server meant to be attacked.</b> Warns of an attack and gathers data about it</td><td>–</td></tr>
+  <tr><td>Load balancer</td><td>Intercepts requests and responses, <b>distributes</b> them across servers</td><td>3, 4, 7</td></tr></table>
+</section>
+
+<section style="--k:var(--A)">
+  <div class="sec">Full-stack architecture · Lecture 8</div>
+  <h1>Back-end</h1>
+  <ul>
+    <li>Private infrastructure and code, the <b>heart of the service</b></li>
+    <li>Accepts or rejects requests, handles business operations, <b>authentication</b>, data and processing</li>
+    <li>VMs on a <b>private subnet</b>. Sessions use a key or login (stateful). The key expires after inactivity or sign-out</li>
+    <li>Access is <b>strict</b>: only the front-end and internal machines. Rejects everything else</li>
+    <li>Monitors constantly. Code runs when a request arrives from the FE or proxy</li>
+  </ul>
+</section>
+
+<section style="--k:var(--A)">
+  <div class="sec">Full-stack architecture · Lecture 8</div>
+  <h1>Message queuing (comms layer)</h1>
+  <div class="flow"><span>Producer</span><i>→</i><span>Queue</span><i>→</i><span>Consumer</span></div>
+  <ul>
+    <li>A <b>Layer 7</b> way to handle requests as resources free up</li>
+    <li>The producer sends a request to the queue. The consumer processes it when able and sends the response back to the queue</li>
+    <li>The queue handles duplicates and routes repeated failures to a <b>dead-letter queue</b></li>
+  </ul>
+  <div class="tip">Trade-off: <b>better decoupling</b>, but delayed results and more failure handling.</div>
+</section>
+
+<section style="--k:var(--A)">
+  <div class="sec">Full-stack architecture · Lecture 8</div>
+  <h1>API and databases</h1>
+  <div class="cols">
+    <div class="box"><h3>API</h3><ul class="sm"><li>Protocols that let apps exchange data</li><li>Request = API request + <b>key</b></li><li>Response = <b>HTML or JSON</b></li><li>Use <b>cURL</b> (client URL) from the terminal</li></ul></div>
+    <div class="box"><h3>Databases</h3><ul class="sm"><li><b>SQL (relational):</b> structured rows and columns. Best for <b>financial and inventory</b></li><li><b>NoSQL:</b> flexible JSON documents, fast, massive scale. Best for <b>profiles, gaming, real-time</b></li></ul></div>
+  </div>
+</section>
+
+<section style="--k:var(--A)">
+  <div class="sec">Full-stack architecture · Lecture 8 + Quiz 4</div>
+  <h1>Logging and monitoring</h1>
+  <ul>
+    <li>Log web requests (IPs, auth requests), API requests, DB access (IP, account, <b>hashed + salted</b> password)</li>
+    <li>Ensures <b>accountability and non-repudiation</b></li>
+    <li>Cloud apps use centralized logging tools</li>
+  </ul>
+  <div class="box" style="margin-top:22px"><h3>Quiz 4: why a centralized logging server?</h3><p><b>Redundancy:</b> it keeps the logs of downed machines so you can find out why they failed. Lower-privileged staff can read logs <b>without signing into</b> other components.</p></div>
+</section>
+
+<section style="--k:var(--A)">
+  <div class="sec">Full-stack architecture · Quiz 4 "draw it"</div>
+  <h1 style="margin-bottom:16px">The full-stack diagram</h1>
+  <div class="stack">
+    <div class="zone" style="--z:var(--N)"><small>PUBLIC</small>
+      <div class="node">Front-end <span>web server · 443/80</span></div>
+      <div class="fw">▼ FIREWALL ▼</div>
+      <div class="node">DMZ <span>proxy · filters requests</span></div>
+    </div>
+    <div class="zone" style="--z:var(--A)"><small>PRIVATE</small>
+      <div class="node">Back-end <span>logic · auth</span></div>
+      <div class="fw">▼ FIREWALL ▼</div>
+      <div class="node">Database <span>only BE can reach it</span></div>
+      <div class="fw">▼ FIREWALL ▼</div>
+      <div class="node">Logging server <span>gets every component's logs</span></div>
+    </div>
+  </div>
+  <div class="note">To draw it: label all 5, mark <b>public vs private</b>, and put a <b>firewall between every component</b>. The DMZ → BE firewall only lets the DMZ and API through.</div>
+</section>
+
+<section style="--k:var(--A)">
+  <div class="sec">Full-stack architecture · Lecture 8</div>
+  <h1>The login flow (1 of 2)</h1>
+  <div class="steps">
+    <div>User enters username and password, clicks <b>Submit</b></div>
+    <div>Front-end sends an auth request with the <b>hashed</b> password toward the back-end, through the DMZ (logs it)</div>
+    <div>DMZ checks the request really came from the front-end. Real → send. Fake → reject (logs it)</div>
+    <div>DMZ sends it through the firewall. <b>Only the DMZ and API are allowed through</b></div>
+    <div>Back-end validates the request, sees it's an auth request (logs it)</div>
+    <div>Back-end sends it to the database. <b>Only the back-end is allowed through</b></div>
+  </div>
+</section>
+
+<section style="--k:var(--A)">
+  <div class="sec">Full-stack architecture · Lecture 8</div>
+  <h1>The login flow (2 of 2)</h1>
+  <div class="steps from7">
+    <div>Database checks the user and <b>hashed</b> password (logs it)</div>
+    <div>Database sends valid/invalid back. DB outbound goes <b>to the back-end only</b></div>
+    <div>Back-end validates the response and sends it through the firewall</div>
+    <div>DMZ checks the response is legitimate, passes it to the front-end</div>
+    <div>Front-end signs the user in or shows <b>"Incorrect User/Pass"</b></div>
+    <div>Every component sends its <b>local logs to the logging server</b></div>
+  </div>
+</section>
+
+<section style="--k:var(--A)">
+  <div class="sec">Full-stack architecture · Quiz 4</div>
+  <h1>Why run each component on its own machine?</h1>
+  <div class="cols" style="grid-template-columns:1fr 1fr 1fr;gap:20px">
+    <div class="box"><h3>Isolation</h3><p>If one part fails or is breached, the rest of the stack isn't compromised. Limits data loss.</p></div>
+    <div class="box"><h3>Data visibility</h3><p>The database stays on a completely private machine, away from the public front-end.</p></div>
+    <div class="box"><h3>Scalability</h3><p>Add more of one component and <b>load-balance</b> traffic between them.</p></div>
+  </div>
+</section>
+
+<!-- ============ NETWORKING ============ -->
+<section style="--k:var(--N)">
+  <div class="sec">Networking · Lecture 9</div>
+  <h1>Network basics</h1>
+  <p style="margin-bottom:20px">A <b>network</b> is a group of interconnected computers that share data, over wired, wireless or <b>virtual</b> links, following rules called <b>protocols</b>.</p>
+  <div class="cols">
+    <div class="box"><h3>Peer-to-peer (P2P)</h3><p>Computers connect directly as equals. Super easy to set up but <b>very insecure</b>: it ignores Zero-Trust.</p></div>
+    <div class="box"><h3>Client-server</h3><p>The client sends a request, the server responds with data. Either side can accept or reject.</p></div>
+  </div>
+</section>
+
+<section style="--k:var(--N)">
+  <div class="sec">Networking · Lecture 9</div>
+  <h1>IPv4 addresses</h1>
+  <div class="mono" style="font-size:26px">192    .168     .0       .6
+11000000.10101000.00000000.00000110</div>
+  <ul style="margin-top:18px">
+    <li><b>32 bits</b> in dotted decimal. Each group is an <b>octet = 8 bits</b>, values <b>0–255</b>. About 4.3 billion addresses</li>
+    <li>Two parts: <b>network ID</b> (the network) + <b>host ID</b> (the device)</li>
+    <li>The <b>subnet mask</b> (32 bits, e.g. <code>255.255.255.0</code>) separates them</li>
+  </ul>
+</section>
+
+<section style="--k:var(--N)">
+  <div class="sec">Networking · Lecture 9</div>
+  <h1>IPv6 and loopback</h1>
+  <ul class="sm">
+    <li><b>8 groups of 16 bits</b>, each written as 4 hex digits</li>
+    <li>Drop leading zeros: <code>2001:0000:0000:3210:…</code> → <code>2001:0:0:3210:…</code></li>
+    <li>Replace one run of zeros with <code>::</code>, <b>only once</b>: <code>FF05:0:0:0:0:0:0:B3</code> → <code>FF05::B3</code></li>
+    <li>No subnet masks: prefix (net ID) + interface (host ID). LAN prefix <code>FE80::/64</code></li>
+  </ul>
+  <div class="box" style="margin-top:20px"><h3>Loopback: sends traffic back to the same computer, for testing</h3><p>IPv4 <code>127.0.0.1</code> · IPv6 <code>::1</code> · or <code>localhost</code>. A reply does <b>not</b> prove the adapter, DHCP or internet work.</p></div>
+</section>
+
+<section style="--k:var(--N)">
+  <div class="sec">Networking · Lecture 9 + Quiz 4</div>
+  <h1>Private IPv4 ranges</h1>
+  <table><tr><th>Class</th><th>Range (CIDR)</th><th>Covers</th></tr>
+  <tr><td>A</td><td><code>10.0.0.0/8</code></td><td>10.x.x.x</td></tr>
+  <tr><td>B</td><td><code>172.16.0.0/12</code></td><td>172.16.x.x – 172.31.x.x</td></tr>
+  <tr><td>C</td><td><code>192.168.0.0/16</code></td><td>192.168.x.x</td></tr></table>
+  <ul style="margin-top:20px"><li>Reserved for internal networks. <b>Not routed</b> to the public internet</li><li>Only needs to be unique inside its own network</li></ul>
+</section>
+
+<section style="--k:var(--N)">
+  <div class="sec">Networking · Quiz 4 extra credit</div>
+  <h1>Worked example: 192.168.38.115/16</h1>
+  <table><tr><th>Question</th><th>Answer</th></tr>
+  <tr><td>Public or private?</td><td><b>Private</b>: it's in class C, 192.168.0.0 – 192.168.255.255</td></tr>
+  <tr><td>Network ID</td><td><code>192.168</code>.x.x (/16 = first 2 octets)</td></tr>
+  <tr><td>Host ID</td><td>x.x.<code>38.115</code></td></tr>
+  <tr><td>Usable range</td><td><code>192.168.0.1</code> – <code>192.168.255.254</code></td></tr></table>
+  <div class="tip"><b>/8</b> keeps 1 octet · <b>/16</b> keeps 2 · <b>/24</b> keeps 3. Host part all 0s = network, all 255 = broadcast. Usable is in between.</div>
+</section>
+
+<section style="--k:var(--N)">
+  <div class="sec">Networking · Lecture 9</div>
+  <h1>Static vs DHCP, routers vs gateways</h1>
+  <div class="cols">
+    <div class="box"><h3>IP assignment</h3><ul class="sm"><li><b>Static:</b> entered manually (IP, mask, gateway), usually in a <b>.yaml</b> config file</li><li><b>Dynamic:</b> a <b>DHCP server</b> leases IPs to clients automatically</li></ul></div>
+    <div class="box"><h3>Routing</h3><ul class="sm"><li><b>Router:</b> directs traffic between networks by IP</li><li><b>Gateway:</b> the network's entry/exit point. Handles routing, firewalls, VPNs, NAT. Usually the first usable address, <code>x.x.x.1</code></li></ul></div>
+  </div>
+</section>
+
+<section style="--k:var(--N)">
+  <div class="sec">Networking · Lecture 9</div>
+  <h1>How a router forwards a packet</h1>
+  <div class="steps big">
+    <div>Extract the <b>network ID</b> from the destination IP</div>
+    <div>Look it up in the <b>routing table</b></div>
+    <div>Forward it to the <b>longest matching prefix</b></div>
+    <div>No match → send it to the <b>default gateway</b></div>
+  </div>
+  <p style="margin-top:22px"><b>Static routing:</b> entered manually (commands or .yaml). <b>Dynamic routing:</b> routers share info and calculate the shortest path.</p>
+</section>
+
+<section style="--k:var(--N)">
+  <div class="sec">Networking · Lecture 9</div>
+  <h1>The <code>ip</code> command</h1>
+  <p style="margin-bottom:14px">All-in-one network tool for quick, <b>temporary</b> changes. Network cards are called <b>interfaces</b>.</p>
+  <table><tr><th>Command</th><th>Does</th></tr>
+  <tr><td><code>ip addr show</code></td><td>Show interfaces and IPs</td></tr>
+  <tr><td><code>ip route</code></td><td>Show the route table</td></tr>
+  <tr><td><code>ip link</code></td><td>Show interface status</td></tr>
+  <tr><td><code>sudo ip link set eth0 up</code></td><td>Bring an interface up (or <code>down</code>)</td></tr>
+  <tr><td><code>ping</code> / <code>traceroute</code></td><td>Send test packets / show the hops</td></tr></table>
+</section>
+
+<section style="--k:var(--N)">
+  <div class="sec">Networking · Lecture 9</div>
+  <h1>Netplan: permanent network config</h1>
+  <ul class="sm">
+    <li>Ubuntu stores it in <code>/etc/netplan/</code> as <b>YAML</b>. Indentation matters: <b>2 spaces</b></li>
+    <li>Contains: renderer (networkd or NetworkManager), interfaces, addresses / <b>dhcp</b>, routes (to, via), nameservers (DNS)</li>
+    <li>Files are numbered 00–99. The <b>highest number wins</b></li>
+  </ul>
+  <table style="margin-top:16px"><tr><th>Command</th><th>Does</th></tr>
+  <tr><td><code>sudo netplan generate</code></td><td>Error-check the config</td></tr>
+  <tr><td><code>sudo netplan try</code></td><td>Test it, <b>reverts if it fails</b></td></tr>
+  <tr><td><code>sudo netplan apply</code></td><td>Apply it permanently</td></tr></table>
+</section>
+
+<section style="--k:var(--N)">
+  <div class="sec">Networking · Lecture 9</div>
+  <h1>VM networking modes</h1>
+  <table><tr><th>Mode</th><th>How it works</th><th>Isolation</th></tr>
+  <tr><td>Bridged</td><td>VM gets <b>its own IP from the physical router</b>. Host and VM can talk</td><td><b>Ruins</b> isolation</td></tr>
+  <tr><td>NAT</td><td>VM keeps a private IP and uses the <b>host's IP</b> for internet. <b>Default</b> for most hypervisors</td><td>Kept, IP hidden</td></tr>
+  <tr><td>Host-only</td><td>Private IP only, LAN only, <b>no internet</b>. Great for a DB</td><td><b>Full</b>, but no updates</td></tr></table>
+  <div class="note">Common setup: <b>2 adapters</b>, temporary NAT for updates + host-only for operations. VMware has the most options. VirtualBox and UTM are OK.</div>
+</section>
+
+<section style="--k:var(--N)">
+  <div class="sec">Networking · Quiz 5</div>
+  <h1>Private back-end: which adapter?</h1>
+  <div class="box"><h3>Most secure answer: Host-only</h3><p>Only the front-end and logs machines can reach it.</p></div>
+  <div class="cols" style="margin-top:16px;gap:16px">
+    <div class="box"><h3>Also arguable: NAT</h3><p>Keeps the private IP and uses the host's public IP. Nobody can reach the BE unless the BE asks first. Good for downloading updates.</p></div>
+    <div class="box"><h3>Also arguable: Both</h3><p>Hybrid: use NAT only for updates, then <b>turn it off</b> when not in use.</p></div>
+  </div>
+</section>
+
+<section style="--k:var(--N)">
+  <div class="sec">Networking · Lecture 9 + Quiz 4</div>
+  <h1>Ports to know</h1>
+  <div class="cols">
+    <table><tr><th>Service</th><th>Port</th></tr>
+    <tr><td>SSH</td><td><b>22</b></td></tr><tr><td>FTP</td><td><b>20, 21</b></td></tr><tr><td>HTTP</td><td><b>80</b></td></tr><tr><td>HTTPS</td><td><b>443</b></td></tr><tr><td>DNS</td><td><b>53</b></td></tr><tr><td>RDP</td><td><b>3389</b></td></tr></table>
+    <table><tr><th>Service</th><th>Port</th></tr>
+    <tr><td>MySQL</td><td><b>3306</b></td></tr><tr><td>PostgreSQL</td><td><b>5432</b></td></tr><tr><td>MongoDB</td><td><b>27017</b></td></tr><tr><td>Node.js</td><td><b>3000</b></td></tr><tr><td>Angular CLI</td><td><b>4200</b></td></tr><tr><td>HTTP alt</td><td><b>8080</b></td></tr></table>
+  </div>
+  <div class="note">Quiz 4 asked: FTP, SSH, HTTP, HTTPS, Node.js (any back-end) and MySQL. Keep database and dev ports <b>private</b>.</div>
+</section>
+
+<section style="--k:var(--N)">
+  <div class="sec">Remote access · Lecture 9</div>
+  <h1>SSH and SCP</h1>
+  <p style="margin-bottom:14px"><b>SSH (Secure Shell):</b> encrypted, text-based remote login over a network through the terminal. <b>Never use telnet.</b></p>
+  <div class="mono">sudo apt install openssh-server     <span class="mute"># if not installed</span>
+ssh username@ip_or_domain          <span class="mute"># log in remotely</span>
+scp path/to/src username@ip:/path/to/dst   <span class="mute"># copy a file</span></div>
+  <p style="margin-top:14px">Other remote access tools: RDP, VNC, Chrome Remote Desktop, TeamViewer. Remote access must be done <b>securely</b>.</p>
+</section>
+
+<section style="--k:var(--N)">
+  <div class="sec">Remote access · Lecture 9</div>
+  <h1>SSH config and SSH keys</h1>
+  <div class="cols">
+    <div class="box"><h3><code>~/.ssh/config</code></h3><ul class="sm"><li>HostName: server address</li><li>User: default username</li><li>Port: if not 22</li><li><b>PermitRootLogin: turn this OFF</b></li><li>PasswordAuthentication</li><li>StrictHostKeyChecking</li></ul></div>
+    <div class="box"><h3>Key pairs (way safer than passwords)</h3><ul class="sm"><li>Algorithms: <b>RSA, Ed25519</b></li><li>Make one: <code>ssh-keygen</code></li><li>Send the public key to the server: <code>ssh-copy-id user@ip</code></li><li>Stored in <code>~/.ssh/authorized_keys</code></li></ul></div>
+  </div>
+</section>
+
+<section style="--k:var(--N)">
+  <div class="sec">Security · Lecture 9</div>
+  <h1>Firewalls and ufw</h1>
+  <p style="margin-bottom:12px">Filter and log traffic by <b>IP, protocol and port</b>. Layers <b>3 and 4</b> (Layer 7 WAFs exist). <b>Default deny</b> = whitelist · <b>default allow</b> = blacklist. ufw is a front-end for <b>iptables</b>.</p>
+  <table><tr><th>Command</th><th>Does</th></tr>
+  <tr><td><code>sudo ufw status</code></td><td>Check status</td></tr>
+  <tr><td><code>sudo ufw enable</code> / <code>disable</code></td><td>Turn the firewall on/off</td></tr>
+  <tr><td><code>sudo ufw allow ssh</code></td><td>Allow a service</td></tr>
+  <tr><td><code>sudo ufw allow 22/tcp</code></td><td>Allow port 22 for everyone</td></tr>
+  <tr><td><code>sudo ufw delete allow 22/tcp</code></td><td>Delete that rule</td></tr></table>
+  <div class="mono" style="font-size:17px">sudo ufw allow|deny from &lt;src_ip&gt; to &lt;dst_ip&gt; port &lt;num&gt; proto tcp|udp</div>
+</section>
+
+<section style="--k:var(--N)">
+  <div class="sec">Security · Quiz 5 troubleshooting</div>
+  <h1>Spot the ufw vulnerability</h1>
+  <ul class="sm">
+    <li><b>Port 22 open to anyone</b> → anyone can SSH in, control the machine, install or steal anything. The worst one</li>
+    <li><b>443 open to anyone</b> → bad on a private machine, fine on a front-end (it's meant to talk to the web)</li>
+    <li><b>3306 open to a whole subnet</b> → the DB port should go only to certain machines, or it breaks <b>least privilege</b></li>
+  </ul>
+  <div class="mono" style="margin-top:16px">sudo ufw delete allow 22/tcp
+sudo ufw deny 22/tcp</div>
+  <div class="tip">Purpose of ufw (Quiz 5): filters <b>Layer 3/4</b> traffic and blocks banned IPs from specified ports.</div>
+</section>
+
+<section style="--k:var(--N)">
+  <div class="sec">Security · Lecture 9</div>
+  <h1>VPNs</h1>
+  <p style="margin-bottom:14px">A <b>dedicated secure tunnel between two points</b>. Encrypts packets and wraps them in bigger packets (slower). Masks your IP and location.</p>
+  <div class="cols">
+    <div class="box"><h3>Site-to-site</h3><p>Secure tunnel between <b>two VPN gateways</b>. Cisco, Fortinet, Palo Alto…</p></div>
+    <div class="box"><h3>Remote access</h3><p>Tunnel from a <b>client to a VPN server</b>, which forwards packets for you. Nord, Surfshark…</p></div>
+  </div>
+  <div class="note">Site-to-site: Client A → Gateway A <b>encrypts + encapsulates</b> → internet → Gateway B <b>decrypts + decapsulates</b> → Client B. The response goes back the same way.</div>
+</section>
+
+<!-- ============ SECURITY ============ -->
+<section style="--k:var(--S)">
+  <div class="sec">Security · Lecture 10 + Quiz 5</div>
+  <h1>The CIA triad</h1>
+  <p style="margin-bottom:18px"><b>InfoSec:</b> protecting info from unauthorized access or use. <b>Cybersecurity:</b> the virtual part only.</p>
+  <table><tr><th>Aspect</th><th>Meaning</th><th>Enforced by (Quiz 5)</th></tr>
+  <tr><td>Confidentiality</td><td>Only people with permission can access it</td><td>Passwords, MFA, keys, encryption, locked doors</td></tr>
+  <tr><td>Integrity</td><td>Can be trusted, not altered or deleted</td><td>Hashes, certificates, logs and evidence</td></tr>
+  <tr><td>Availability</td><td>Accessible when needed</td><td>Backups, redundancy, backup generators</td></tr></table>
+</section>
+
+<section style="--k:var(--S)">
+  <div class="sec">Security · Lecture 10</div>
+  <h1>Security vocabulary</h1>
+  <table><tr><th>Term</th><th>Meaning</th></tr>
+  <tr><td>Asset</td><td>What we're trying to protect</td></tr>
+  <tr><td>Vulnerability</td><td>A weakness, or missing countermeasure, that can be exploited</td></tr>
+  <tr><td>Threat</td><td>A vulnerability being exploited</td></tr>
+  <tr><td>Risk</td><td><b>Probability × value</b></td></tr>
+  <tr><td>Control</td><td>Action or config that fixes a vulnerability</td></tr></table>
+  <div class="tip"><b>Perfect solution fallacy:</b> there's no such thing as 100% security. It's a constant game of cat and mouse.</div>
+</section>
+
+<section style="--k:var(--S)">
+  <div class="sec">Security · Lecture 10</div>
+  <h1>Assets, threats, vulnerabilities</h1>
+  <div class="cols" style="grid-template-columns:1fr 1fr 1fr;gap:18px">
+    <div class="box"><h3>Assets</h3><ul class="sm"><li>Information / data</li><li>Physical</li><li>Software</li><li><b>Human</b>: most valuable AND most vulnerable</li><li>Intangible: reputation, trust</li></ul></div>
+    <div class="box"><h3>Threats</h3><ul class="sm"><li><b>Intentional</b>: hackers, phishing, malware, DDoS</li><li><b>Accidental</b>: human error</li><li><b>Environmental</b>: floods, power failure</li></ul></div>
+    <div class="box"><h3>Vulnerabilities</h3><ul class="sm"><li><b>Technological</b>: unpatched, open ports</li><li><b>Configuration</b>: default passwords, open S3 buckets</li><li><b>Human/process</b>: no training</li></ul></div>
+  </div>
+</section>
+
+<section style="--k:var(--S)">
+  <div class="sec">Security · Lecture 10 + Quiz 5</div>
+  <h1>4 ways to manage risk</h1>
+  <table><tr><th>Option</th><th>Meaning</th><th>Quiz 5: Ford Pinto gas tank</th></tr>
+  <tr><td>Accept</td><td>Take the hit</td><td>Do nothing about it</td></tr>
+  <tr><td>Transfer</td><td>Have a 3rd party deal with it</td><td>Let another company or lawyers handle it</td></tr>
+  <tr><td>Mitigate</td><td>Add prevention or recovery</td><td>Advise drivers, replace tanks ASAP</td></tr>
+  <tr><td>Fix</td><td>Remove the risk</td><td><b>Recall the car</b></td></tr></table>
+</section>
+
+<section style="--k:var(--S)">
+  <div class="sec">Security · Lecture 10</div>
+  <h1>4 types of controls</h1>
+  <table><tr><th>Type</th><th>Examples</th></tr>
+  <tr><td>Preventive</td><td>Firewalls, security guard, <b>MFA</b></td></tr>
+  <tr><td>Detective</td><td><b>IDS</b>, NIDS, cameras, <b>log monitoring</b></td></tr>
+  <tr><td>Corrective</td><td><b>Backups</b>, incident response plans, <b>patching</b></td></tr>
+  <tr><td>Deterrent</td><td>Security policies, blacklists, bans, legal action</td></tr></table>
+  <div class="note">Sys admin countermeasures: firewalls, snapshots, patches, hashing/encryption, antivirus, logging/monitoring (manual or <b>SIEM</b>), security training.</div>
+</section>
+
+<section style="--k:var(--S)">
+  <div class="sec">Security · Lecture 10</div>
+  <h1>Malware and unauthorized access</h1>
+  <div class="cols">
+    <div class="box"><h3>Malware → Antivirus</h3><p style="margin-bottom:10px">Signs of infection = <b>IoC</b> (indicators of compromise).</p><div class="steps"><div>Prevent install</div><div>Detect it by its <b>hash</b></div><div>Quarantine it</div><div>Remove it</div></div></div>
+    <div class="box"><h3>Unauthorized access → firewalls + logs</h3><p style="margin-bottom:8px">Watch logs for anomalies:</p><ul class="sm"><li>Many sign-in attempts on one account</li><li>Unfamiliar or known-breached IP</li><li>Asking for too much access</li><li>Performance degradation</li></ul></div>
+  </div>
+</section>
+
+<section style="--k:var(--S)">
+  <div class="sec">Security · Lecture 10</div>
+  <h1>Injection attacks</h1>
+  <p>Typing <b>code into a front-end field</b> that runs in the back-end. SQL, XSS, even AI prompt injection.</p>
+  <div class="mono" style="font-size:17px">Attacker types   " or ""="   as the username and password
+SELECT * FROM Users WHERE Name ="" or ""="" AND Pass ="" or ""=""</div>
+  <div class="box" style="margin-top:16px"><h3>Fix: input sanitization</h3><p>Filter input for strange characters and SQL. Only allow letters, numbers and certain symbols. <b>Hashing passwords</b> before sending also blocks injection.</p></div>
+</section>
+
+<section style="--k:var(--S)">
+  <div class="sec">Security · Lecture 10 + Quiz 5</div>
+  <h1>Social engineering</h1>
+  <p style="margin-bottom:16px"><b>Using human psychology as an attack vector.</b> The attacker creates stress or excitement so the victim stops thinking logically, then hands over credentials or installs malware. The <b>easiest and most common</b> attack.</p>
+  <div class="cols">
+    <div class="box"><h3>Types</h3><ul class="sm"><li><b>Phishing</b>: tricking a person (or AI) into giving credentials or installing malware</li><li><b>Spear-phishing</b>: targets one specific person</li></ul></div>
+    <div class="box"><h3>How to stop it</h3><ul class="sm"><li><b>Training</b> to spot it</li><li>Don't click suspicious links</li><li>Red flags: <b>urgency, time pressure</b></li><li><b>IP blacklists</b> for repeat senders</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ DEVOPS ============ -->
+<section style="--k:var(--D)">
+  <div class="sec">Project management · Lecture 10</div>
+  <h1>Project management and the SDLC</h1>
+  <p style="margin-bottom:14px"><b>PM:</b> applying knowledge, skills and tools to meet project requirements: scope, deliverables, risks, communication.</p>
+  <p style="margin-bottom:10px"><b>SDLC:</b> a structured, iterative framework for building and delivering software.</p>
+  <div class="flow"><span>Planning</span><i>→</i><span>Design</span><i>→</i><span>Implementation</span><i>→</i><span>Testing</span><i>→</i><span>Deployment</span><i>→</i><span>Maintenance</span></div>
+</section>
+
+<section style="--k:var(--D)">
+  <div class="sec">Project management · Lecture 10</div>
+  <h1>SDLC methodologies</h1>
+  <p style="margin-bottom:18px">No one-size-fits-all.</p>
+  <table><tr><th>Type</th><th>Idea</th><th>Examples</th></tr>
+  <tr><td>Predictive</td><td>Declare the scope first, develop after</td><td>Waterfall, V-shaped</td></tr>
+  <tr><td>Adaptive</td><td>Adjust the scope as you develop</td><td>Agile, Scrum, Kanban, Big Bang</td></tr>
+  <tr><td>Hybrid</td><td>A bit of both</td><td>Lean, Six Sigma</td></tr></table>
+</section>
+
+<section style="--k:var(--D)">
+  <div class="sec">Project management · Lecture 10 + Quiz 5</div>
+  <h1>Waterfall vs Agile</h1>
+  <div class="cols">
+    <div class="box"><h3>Waterfall</h3><ul class="sm"><li>Linear and rigid</li><li><b>Full requirements documented first</b>, then development</li><li>Scope <b>can't change</b> once set</li><li>Slow but careful, minimal patching</li></ul></div>
+    <div class="box"><h3>Agile / Scrum</h3><ul class="sm"><li>Iterative and incremental</li><li><b>Scope changes</b> as the project goes</li><li>Frequent usable results, less upfront docs</li><li>Fast but buggy. Risk: <b>scope creep</b></li></ul></div>
+  </div>
+  <div class="tip">Quiz 5 answer: Waterfall is documentation-heavy with scope fixed up front. <b>Agile adapts to scope changes.</b></div>
+</section>
+
+<section style="--k:var(--D)">
+  <div class="sec">Project management · Lecture 10</div>
+  <h1>Scrum, Kanban and the tools</h1>
+  <ul class="sm" style="margin-bottom:18px"><li><b>Sprint:</b> a time-boxed iteration, <b>2–4 weeks</b></li><li><b>Kanban:</b> a visual board. Columns of task cards</li></ul>
+  <table><tr><th>Tool</th><th>Use</th><th>Team size</th></tr>
+  <tr><td>Jira</td><td>Tickets, stories, epics, tasks for complex IT projects</td><td>Large: 10 – 100,000</td></tr>
+  <tr><td>Trello</td><td>Kanban board, daily tasks</td><td>Under 10</td></tr>
+  <tr><td>Confluence</td><td>Company docs and wiki: diagrams, recovery plans</td><td>–</td></tr></table>
+</section>
+
+<section style="--k:var(--D)">
+  <div class="sec">DevOps · Lecture 10</div>
+  <h1>DevOps</h1>
+  <p style="margin-bottom:18px">Dev and admin used to be separate, waiting on each other. <b>DevOps merges them</b> to speed up the SDLC: devs handle security and maintenance, admins handle code.</p>
+  <div class="cols" style="grid-template-columns:1fr 1fr 1fr;gap:18px">
+    <div class="box"><h3>1. Shared ownership</h3><p>of the whole SDLC</p></div>
+    <div class="box"><h3>2. Automation</h3><p>fewer manual errors, faster deployment</p></div>
+    <div class="box"><h3>3. Rapid feedback</h3><p>find and fix issues quickly</p></div>
+  </div>
+</section>
+
+<section style="--k:var(--D)">
+  <div class="sec">DevOps · Lecture 10 + Quiz 5</div>
+  <h1>CI/CD and the deployment pipeline</h1>
+  <ul class="sm" style="margin-bottom:16px"><li><b>Continuous integration:</b> constantly update code in a shared repo with version control, then build and test</li><li><b>Continuous delivery:</b> push code through environments, fix bugs, ship to prod, <b>roll back</b> if needed</li></ul>
+  <div class="flow"><span>Dev</span><i>→</i><span>Test / QA</span><i>→</i><span>Pre-Prod</span><i>→</i><span>Production</span></div>
+  <div class="tip"><b>Why Pre-Prod? (Quiz 5)</b> It mirrors production, so teams catch bugs, config and performance problems <b>before real users are affected</b>.</div>
+</section>
+
+<section style="--k:var(--G)">
+  <div class="sec" style="--k:var(--ink)">Last look before the exam</div>
+  <h1>If you remember nothing else</h1>
+  <div class="cols" style="gap:28px">
+    <ul class="sm">
+      <li>SSH <b>22</b> · HTTP <b>80</b> · HTTPS <b>443</b> · MySQL <b>3306</b> · FTP <b>20/21</b></li>
+      <li>Private: <b>10/8 · 172.16/12 · 192.168/16</b></li>
+      <li>Bridged = own IP · NAT = host's IP · Host-only = no internet</li>
+      <li>netplan: <b>generate → try → apply</b></li>
+      <li><b>kill -15</b> graceful · <b>kill -9</b> force</li>
+      <li>Service broke? <b>Check the logs</b> (journalctl)</li>
+    </ul>
+    <ul class="sm">
+      <li><b>CIA:</b> confidentiality, integrity, availability</li>
+      <li>Risk: <b>accept, transfer, mitigate, fix</b></li>
+      <li>Controls: <b>preventive, detective, corrective, deterrent</b></li>
+      <li>DB only talks to the <b>back-end</b>. A firewall between everything</li>
+      <li>Waterfall = fixed scope · Agile = changing scope</li>
+      <li>Pre-Prod <b>mirrors prod</b> to catch bugs first</li>
+    </ul>
+  </div>
+</section>
+
+</div></div>
+<div id="hud"><span id="ct"></span><button id="pv">←</button><button id="nx">→</button></div>
+
+<script>
+{
+const S=[...document.querySelectorAll("section")];
+let i=Math.max(0,Math.min(S.length-1,(parseInt(location.hash.slice(1),10)||1)-1));
+const deck=document.getElementById("deck");
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720)*.98;deck.style.transform=`translate(-50%,-50%) scale(${s})`}
+function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,j)=>s.classList.toggle("on",j===i));
+  document.getElementById("ct").textContent=(i+1)+" / "+S.length;document.getElementById("bar").style.width=((i+1)/S.length*100)+"%";
+  history.replaceState(null,"","#"+(i+1))}
+addEventListener("resize",fit);
+addEventListener("hashchange",()=>{const n=(parseInt(location.hash.slice(1),10)||1)-1;if(n!==i)show(n)});
+addEventListener("keydown",e=>{if(["ArrowRight","PageDown"," ","Enter"].includes(e.key)){e.preventDefault();show(i+1)}
+  if(["ArrowLeft","PageUp","Backspace"].includes(e.key)){e.preventDefault();show(i-1)}
+  if(e.key==="Home")show(0);if(e.key==="End")show(S.length-1)});
+document.getElementById("vp").addEventListener("click",e=>{show(e.clientX>innerWidth/3?i+1:i-1)});
+document.getElementById("pv").onclick=()=>show(i-1);document.getElementById("nx").onclick=()=>show(i+1);
+let tx=null;addEventListener("touchstart",e=>tx=e.touches[0].clientX,{passive:true});
+addEventListener("touchend",e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>40)show(d<0?i+1:i-1);tx=null});
+fit();show(i);
+}
+</script>
+</body>
+</html>
