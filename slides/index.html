@@ -46,8 +46,8 @@ td:first-child{font-weight:700;color:#fff}
 .tip{margin-top:auto;background:color-mix(in srgb,var(--k) 12%,transparent);border:1px solid color-mix(in srgb,var(--k) 45%,transparent);border-radius:12px;padding:14px 18px;font-size:20px}
 .tip b{color:var(--k)}
 .steps{counter-reset:s;display:grid;gap:9px}
-.steps div{counter-increment:s;display:flex;gap:14px;font-size:20.5px;line-height:1.35;align-items:flex-start}
-.steps div:before{content:counter(s);flex:none;width:30px;height:30px;border-radius:8px;background:var(--k);color:var(--bg);font:700 15px var(--mono);display:grid;place-items:center}
+.steps div{counter-increment:s;display:block;position:relative;padding:2px 0 2px 44px;min-height:30px;font-size:20.5px;line-height:1.35}
+.steps div:before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:8px;background:var(--k);color:var(--bg);font:700 15px var(--mono);display:grid;place-items:center}
 .steps.from7{counter-reset:s 6}
 .big{font-size:30px}
 .mute{color:var(--mute)}
